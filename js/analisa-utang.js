@@ -19,7 +19,13 @@
       const r = menurun ? (acc.loanRatePercent || 0) / (acc.loanRateUnit === 'bulan' ? 100 : 1200) : 0;
       const flat = menurun ? 0 : computeLoanMonthlyInterest(data, acc, bal);
       const pay = next ? next.pokok + next.bunga : (acc.loanInstallment || 0);
-      out.push({ id: acc.id, name: acc.name, sisa, r, flat, pay, dendaPct: acc.loanPayoffFeePercent || 0, dendaRp: acc.loanPayoffFeeNominal || 0, rate: loanEffectiveMonthlyRate(data, acc) || 0 });
+      let t = null;
+      const jadwal = typeof computeLoanSchedule === 'function' ? computeLoanSchedule(data, acc, balances[acc.id]) : null;
+      if (jadwal && jadwal.rows) {
+        const today = todayStr(), b = new Date(today + 'T00:00:00'); b.setDate(b.getDate() + 30);
+        t = utangAngsuranTerbuka(jadwal.rows, jadwal.paid, today, b.getFullYear() + '-' + padMonth(b.getMonth() + 1) + '-' + padMonth(b.getDate()));
+      }
+      out.push({ id: acc.id, name: acc.name, sisa, r, flat, pay, tunggak: t ? t.tunggak : 0, tunggakPokok: t ? t.pokok : 0, tunggakBunga: t ? t.bunga : 0, nTunggak: t ? t.n : 0, sejak: t ? t.sejak : '', depan: t ? t.depan : 0, adaDepan: t ? t.adaDepan : true, dendaPct: acc.loanPayoffFeePercent || 0, dendaRp: acc.loanPayoffFeeNominal || 0, rate: loanEffectiveMonthlyRate(data, acc) || 0 });
     });
     return out;
   }
@@ -41,6 +47,42 @@
     return out;
   }
 
+  // Angsuran terjadwal yang belum dibayar: yang sudah lewat jatuh tempo, dan yang jatuh tempo <= 30 hari.
+  function utangAngsuranTerbuka(rows, paid, today, batas) {
+    const out = { n: 0, tunggak: 0, pokok: 0, bunga: 0, sejak: '', depan: 0, adaDepan: false };
+    rows.slice(paid).forEach(r => {
+      if (r.due < today) {
+        out.n++; out.tunggak += r.total; out.bunga += r.bunga || 0; out.pokok += r.total - (r.bunga || 0);
+        if (!out.sejak) out.sejak = r.due;
+      } else {
+        out.adaDepan = true;
+        if (r.due <= batas) out.depan += r.total;
+      }
+    });
+    return out;
+  }
+
+  function utangTunggakanDari(debts) {
+    const items = debts.filter(d => d.tunggak > 0);
+    return { items, total: items.reduce((s, d) => s + d.tunggak, 0) };
+  }
+
+  // Uang bulan pertama: angsuran biasa + tunggakan. Pinjaman yang sisa jadwalnya hanya tunggakan tidak dihitung dua kali.
+  function utangBulanPertama(debts) {
+    return debts.reduce((s, d) => s + (d.tunggak > 0 ? d.tunggak + (d.adaDepan ? d.pay : 0) : d.pay), 0);
+  }
+
+  function utangTunggakanHtml(an, debts) {
+    const t = utangTunggakanDari(debts);
+    if (!t.total) return '';
+    const ids = new Set(an.cards.concat(an.paylaters).map(c => c.acc.id));
+    const depan = debts.reduce((s, d) => s + (d.depan || 0), 0) + an.dues.filter(d => d.days <= 30 && ids.has(d.id)).reduce((s, d) => s + d.amount, 0);
+    return lapRow('Sudah lewat jatuh tempo', utangRp(t.total), 'var(--red-ink)') +
+      t.items.map(d => lapItem({ title: d.name, right: utangRp(d.tunggak), level: 'red', hint: d.nTunggak + ' angsuran, sejak ' + formatDayLabel(d.sejak) })).join('') +
+      lapRow('Jatuh tempo 30 hari ke depan', utangRp(depan)) + lapRow('Total perlu disiapkan', utangRp(t.total + depan)) +
+      lapNote('Menurut catatan di app, belum termasuk denda. Kalau sudah dibayar, catat pembayarannya. Kalau belum, hubungi pemberi pinjaman untuk minta keringanan.');
+  }
+
   // method: 'bunga' (bunga efektif tertinggi dulu) | 'kecil' (sisa terkecil dulu) | 'tetap' (tanpa strategi).
   // Selain 'tetap', angsuran pinjaman yang sudah lunas dan `extra` dialihkan ke target. Null bila tidak lunas dalam 50 tahun.
   function simulatePayoff(debts, extra, method) {
@@ -55,6 +97,10 @@
       let used = 0;
       list.forEach(d => {
         if (!(d.sisa > 0)) return;
+        if (months === 1 && d.tunggak > 0) {   // tunggakan dibayar dulu, di luar anggaran bulanan
+          d.sisa -= Math.min(d.sisa, d.tunggakPokok); interest += d.tunggakBunga;
+          if (!(d.sisa > 0) || !d.adaDepan) return;
+        }
         if (d.kartu) {
           const bayar = Math.min(d.sisa, d.min(d.sisa));
           d.sisa -= bayar; used += bayar;
@@ -163,7 +209,8 @@
   // Asal angka bayar wajib bulan pertama, supaya bisa dicocokkan dengan tagihan.
   function utangRincianWajibHtml(debts) {
     return '<details style="margin-top:10px;"><summary class="acc-sub" style="cursor:pointer; min-height:36px;">Rincian bayar wajib bulan pertama</summary>' +
-      debts.slice().sort((a, b) => b.pay - a.pay).map(d => lapRow(escapeHtml(d.name) + (d.pay >= d.sisa ? ' (sekali lunas)' : ''), utangRp(d.pay))).join('') +
+      (utangTunggakanDari(debts).total ? lapRow('Tunggakan', utangRp(utangTunggakanDari(debts).total), 'var(--red-ink)') : '') +
+      debts.filter(d => !(d.tunggak > 0 && !d.adaDepan)).sort((a, b) => b.pay - a.pay).map(d => lapRow(escapeHtml(d.name) + (d.pay >= d.sisa ? ' (sekali lunas)' : ''), utangRp(d.pay))).join('') +
       lapNote('Ada yang tidak cocok? Periksa angsuran, cicilan aktif, atau pembayaran minimum di akun itu.') + '</details>';
   }
 
@@ -195,6 +242,15 @@
     return rows ? rows + lapNote('Belum termasuk kartu kredit, karena minimumnya turun bertahap.') : '';
   }
 
+  function utangCatatanTunggakan(debts) {
+    const t = utangTunggakanDari(debts).total;
+    return t ? lapNote('Bulan pertama termasuk tunggakan ' + utangRp(t) + ', belum termasuk denda.') : '';
+  }
+
+  function utangPertamaHtml(debts, extra) {
+    return utangTunggakanDari(debts).total ? lapRow('Bulan pertama', utangRp(utangBulanPertama(debts) + extra), 'var(--red-ink)') + utangCatatanTunggakan(debts) : '';
+  }
+
   function utangTargetHtml(debts, income) {
     if (!utangTargetBulan) return lapNote('Pilih atau ketik jumlah bulan.');
     const extra = utangTambahanUntuk(debts, utangTargetBulan);
@@ -204,6 +260,7 @@
     return lapRow('Lunas paling lambat', utangBulanLunas(utangTargetBulan)) +
       lapRow('Tambahan per bulan', extra ? utangRp(extra) : 'Tidak perlu') +
       lapRow('Total bayar per bulan', utangRp(total) + (income > 0 ? ' (' + Math.round(total / income * 100) + '% pemasukan)' : '')) +
+      utangPertamaHtml(debts, extra) +
       (income > 0 && total > income ? lapNote('Lebih besar dari pemasukan rata-rata. Pilih target yang lebih panjang.') : '') +
       (extra ? '<button type="button" class="utang-chip" data-act="setUtangExtra" data-n0="' + extra + '" aria-pressed="false" style="width:100%; margin-top:8px;">Lihat di simulasi</button>' : '') + utangRataHtml(debts, utangTargetBulan) + utangRincianWajibHtml(debts);
   }
@@ -221,7 +278,8 @@
     const perluAlih = w.tanpa === null || w.tanpa > n;
     return lapRow('Target ' + n + ' bulan', 'tercapai tanpa tambahan', 'var(--green-ink)') +
       lapRow('Sebenarnya sudah lunas', utangBulanLunas(w.alih) + ' (' + w.alih + ' bulan)') +
-      lapRow('Bayar bulan pertama', utangRp(total) + (income > 0 ? ' (' + Math.round(total / income * 100) + '% pemasukan)' : '')) +
+      lapRow('Bayar bulan pertama', utangRp(utangBulanPertama(debts)) + (income > 0 ? ' (' + Math.round(utangBulanPertama(debts) / income * 100) + '% pemasukan)' : '')) +
+      utangCatatanTunggakan(debts) +
       lapNote('Dengan cicilan yang ada sekarang, nominal ini tidak bisa turun.' +
         (perluAlih ? ' Lunas secepat itu bila uang dari utang yang sudah lunas dialihkan' + (w.tanpa ? '; tanpa dialihkan ' + w.tanpa + ' bulan.' : '.') : ''));
   }
@@ -564,6 +622,7 @@
     const jadwal = debts.length ? simulatePayoff(debts, 0, 'tetap') : null;   // sama dengan baris pertama simulasi
     const lunas = jadwal ? utangBulanLunas(jadwal.months) : 'Belum diketahui';
 
+    const tunggakHtml = utangTunggakanHtml(an, debts);
     let html = utangDiTab('ringkasan', lapCard('Kondisi utangmu',
       '<div style="font-size:20px; font-weight:700; line-height:1.25; color:' + status.color + ';">' + status.label + '</div>' +
       '<div class="acc-sub">' + (dsr === null ? 'Belum ada pemasukan tercatat.' : dsr + '% pemasukan bulanan dipakai membayar utang (batas sehat 30%).') + '</div>' +
@@ -600,6 +659,7 @@
     if (semua.length) html += utangDiTab('skenario', lapCard('Target bebas utang', utangTargetForm(semua, income)));
     if (debts.length) html += utangDiTab('cek', lapCard('Bandingkan take over', takeOverForm(debts) + '<div id="to-hasil" aria-live="polite">' + takeOverHtml(debts) + '</div>'));
     html += utangDiTab('cek', lapCard('Cek sebelum berutang', utangBaruForm() + '<div id="utang-baru-hasil" aria-live="polite">' + utangBaruHtml(wajib.total, income) + '</div>'));
+    if (tunggakHtml) html = utangDiTab('ringkasan', lapCard('Tunggakan', tunggakHtml)) + html;
     box.innerHTML = utangTabsHtml() + html;
     updateUtangSim(semua);
   }
@@ -630,6 +690,7 @@
       html += lapItem({ title: label, right: utangBulanLunas(s.months), hint: s.months + ' bulan' + (base && base.months > s.months ? ', lebih cepat ' + (base.months - s.months) + ' bulan' : '') + (base ? (hemat < 0 ? ' · rugi ≈ ' + utangRp(-hemat) : ' · hemat ≈ ' + utangRp(hemat)) : ' · bunga ≈ ' + utangRp(s.interest)) + (s.denda ? ' (sudah dipotong denda ' + utangRp(s.denda) + ')' : ''), noDot: true });
       html += utangUrutanHtml(s);
     });
+    html += utangCatatanTunggakan(debts);
     const kosong = debts.filter(d => d.tanpaBunga).map(d => escapeHtml(d.name));
     if (kosong.length) html += lapNote('Bunga belum diisi, dianggap 0%: ' + kosong.join(', ') + '.');
     return html + lapNote('Perkiraan tanpa belanja baru. Tanpa strategi = angsuran sesuai jadwal dan kartu dibayar minimum. Utang yang sudah lunas dialihkan ke utang berikutnya. Bunga flat dan denda pelunasan dipercepat tergantung kontrak, jadi tanyakan dulu ke pemberi pinjaman.');

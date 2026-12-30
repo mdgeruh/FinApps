@@ -6,6 +6,15 @@ Riwayat perubahan **Keuangan Pribadi**, yang terbaru di atas. Nomor versi mengik
 - **v1.1.058 ke bawah:** ringkasan satu baris per perubahan di bagian "Ringkasan versi lama". Teks lengkapnya (plus riwayat sebelum penomoran, v1.0–v1.2) ada di [CHANGELOG-ARSIP.md](CHANGELOG-ARSIP.md).
 - Ringkasan bahasa awam untuk pengguna ada di tombol `?` (tab Profil), bersumber dari `10d-changelog.js`.
 
+## v1.1.226 — 30 Des 2026
+
+### Ditambah
+- Analisa utang: kartu **Tunggakan** (angsuran pinjaman lewat jatuh tempo, jatuh tempo 30 hari ke depan, total disiapkan). Sebelumnya hanya satu angsuran per pinjaman yang terhitung.
+- Simulasi dan target memasukkan tunggakan di bulan pertama.
+
+### Tes
+- Tes baru untuk tunggakan.
+
 ## v1.1.225 — 30 Des 2026
 
 ### Diperbaiki

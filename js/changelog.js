@@ -7,6 +7,8 @@
   // Tulis dengan bahasa awam untuk pengguna akhir: apa yang berubah bagi mereka, tanpa nama file, fungsi, atau istilah teknis.
   // ============================================================
   const CHANGELOG_ENTRIES = [
+    { v: 'v1.1.226', d: '30 Des 2026', items: [
+      'Analisa utang: kartu Tunggakan untuk angsuran pinjaman yang lewat jatuh tempo, ikut dihitung di bulan pertama simulasi dan target.'] },
     { v: 'v1.1.225', d: '30 Des 2026', items: [
       'Pinjaman bunga flat yang dicatat saat sudah berjalan kini menampilkan perkiraan sisa bunga, tidak lagi Rp0. Kekayaan bersih tidak berubah.'] },
     { v: 'v1.1.224', d: '30 Des 2026', items: [

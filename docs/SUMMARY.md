@@ -1,6 +1,6 @@
 # Ringkasan: Keuangan Pribadi
 
-Status per **v1.1.225** (29 Des 2026). Riwayat tiap versi ada di [CHANGELOG.md](../CHANGELOG.md); panduan pemakaian dan struktur kode di [README.md](../README.md).
+Status per **v1.1.226** (29 Des 2026). Riwayat tiap versi ada di [CHANGELOG.md](../CHANGELOG.md); panduan pemakaian dan struktur kode di [README.md](../README.md).
 
 ## Peta dokumen
 
