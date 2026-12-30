@@ -1586,7 +1586,53 @@ html.is-locked body > *:not(#lock-screen):not(#modal-overlay):not(#app-toast) { 
 .utang-chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
 .utang-chip { min-height: 36px; padding: 6px 2px; white-space: nowrap; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
 .utang-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--card); }
-@media (min-width: 900px) {
-  #tab-profil #utang-body { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; align-items: start; }
+#utang-body .utang-panel { display: flex; flex-direction: column; min-width: 0; }
+#utang-body .utang-col { display: contents; }
+#tab-profil #utang-body .chart-card { margin: 0 0 18px; padding: 16px 16px 12px; min-width: 0; overflow-wrap: anywhere; }
+/* Efek kaca: aturan "kaca bersarang" membuat kartu di halaman ini transparan; kembalikan latar kartunya */
+:root[data-glass] #tab-profil #utang-body .chart-card {
+  background: var(--g-card); border: 1px solid var(--line); border-radius: 22px;
+  box-shadow: inset 0 1px 0 var(--g-hi), var(--g-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+}
+@media screen and (min-width: 1024px) {
+  #utang-body .utang-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; align-items: start; }
+  #utang-body .utang-col { display: flex; flex-direction: column; min-width: 0; }
+  #tab-profil #utang-body .chart-card { padding: 20px 20px 14px; }
 }
 
+
+/* Halaman Akun (v1.1.228): kartu ringkasan berikon dan petak akun dengan ikon jenis */
+#tab-akun .acc-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--accent-color, var(--teal)) 16%, transparent); color: var(--accent-color, var(--teal)); }
+#tab-akun .acc-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+#tab-akun .acc-stats > .acc-card { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 10px; align-content: start; border-left: 3px solid var(--accent-color); --accent-color: var(--green); }
+#tab-akun .acc-stats > .acc-card > * { grid-column: 2; min-width: 0; }
+#tab-akun .acc-stats > .acc-card > .acc-ico { grid-column: 1; grid-row: 1 / span 2; }
+#tab-akun .acc-stats > .acc-card > .acc-type { padding-right: 22px; }
+#tab-akun .acc-stats > .acc-card > [id$="-spark"], #tab-akun #akun-limit-card > .acc-tile-meta, #tab-akun #akun-limit-card > .acc-bar { grid-column: 1 / -1; }
+#tab-akun .acc-stats > .acc-card:has(#akun-total-utang) { --accent-color: var(--red); background: color-mix(in srgb, var(--red) 7%, var(--card)); }
+#tab-akun #akun-limit-card { --accent-color: var(--amber); background: color-mix(in srgb, var(--amber) 8%, var(--card)); }
+#tab-akun .acc-stats > [data-trend="naik"]::after, #tab-akun .acc-stats > [data-trend="turun"]::after { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 9px; color: var(--accent-color); background: color-mix(in srgb, var(--accent-color) 14%, transparent); }
+#tab-akun .acc-stats > [data-trend="naik"]::after { content: '▲'; }
+#tab-akun .acc-stats > [data-trend="turun"]::after { content: '▼'; }
+#tab-akun #akun-limit-card::after { content: none; }
+#tab-akun .acc-tile { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 10px; align-content: start; }
+#tab-akun .acc-tile > * { grid-column: 1 / -1; min-width: 0; }
+#tab-akun .acc-tile > .acc-ico { grid-column: 1; grid-row: 1 / span 3; }
+#tab-akun .acc-tile > .acc-name, #tab-akun .acc-tile > .acc-tile-value, #tab-akun .acc-tile > .acc-tile-meta { grid-column: 2; }
+#tab-akun .acc-tile > .acc-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#tab-akun .acc-grid.one .acc-tile:has(> .acc-spark):not(:has(> .acc-order-row, > .io-btn, > .acc-bar)) { grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr); }
+#tab-akun .acc-grid.one .acc-tile:not(:has(> .acc-order-row, > .io-btn, > .acc-bar)) > .acc-spark { grid-column: 3; grid-row: 1 / span 3; align-self: end; height: 48px; }
+@media (max-width: 420px) {
+  #tab-akun .acc-ico { width: 32px; height: 32px; border-radius: 10px; }
+  #tab-akun .acc-ico svg { width: 18px; height: 18px; }
+  #tab-akun .acc-stats > .acc-card, #tab-akun .acc-tile { grid-template-columns: 32px minmax(0, 1fr); column-gap: 8px; padding-left: 9px; padding-right: 9px; }
+  #tab-akun .acc-stats .acc-balance { font-size: 15px; overflow-wrap: anywhere; }
+}
+#tab-akun .accounts-section > .section-title-row > .section-title { visibility: hidden; }
+#tab-akun .acc-grid > .acc-tile:only-child { grid-column: 1 / -1; }
+#tab-akun .acc-tile, :root[data-glass] #tab-akun .acc-card.acc-tile, :root[data-glass] #tab-akun .acc-stats > .acc-card { border-left: 3px solid var(--accent-color, var(--line)); }
+#tab-akun #acc-chip-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+#tab-akun #acc-chip-row > * { flex: 0 0 auto; }
+#tab-akun .acc-grid > .acc-tile:only-child:has(> .acc-spark):not(:has(> .acc-order-row, > .io-btn, > .acc-bar)) { grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr); }
+#tab-akun .acc-grid > .acc-tile:only-child:not(:has(> .acc-order-row, > .io-btn, > .acc-bar)) > .acc-spark { grid-column: 3; grid-row: 1 / span 3; align-self: end; height: 48px; }

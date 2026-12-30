@@ -7,6 +7,12 @@
   // Tulis dengan bahasa awam untuk pengguna akhir: apa yang berubah bagi mereka, tanpa nama file, fungsi, atau istilah teknis.
   // ============================================================
   const CHANGELOG_ENTRIES = [
+    { v: 'v1.1.228', d: '30 Des 2026', items: [
+      'Halaman Akun berpenampilan baru: kartu ringkasan berikon dengan tanda naik/turun, dan tiap akun punya ikon sesuai jenisnya.',
+      'Tampilan desktop Analisa utang dirapikan.'] },
+    { v: 'v1.1.227', d: '30 Des 2026', items: [
+      'Tampilan desktop Analisa utang dirapikan: kartu muncul lagi saat efek kaca aktif, dan disusun dua kolom tanpa celah kosong.',
+      'Analisa utang: kartu Tunggakan untuk angsuran pinjaman yang lewat jatuh tempo.'] },
     { v: 'v1.1.226', d: '30 Des 2026', items: [
       'Analisa utang: kartu Tunggakan untuk angsuran pinjaman yang lewat jatuh tempo, ikut dihitung di bulan pertama simulasi dan target.'] },
     { v: 'v1.1.225', d: '30 Des 2026', items: [

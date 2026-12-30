@@ -584,7 +584,20 @@
   let utangTab = 'ringkasan';
   const UTANG_TABS = [['ringkasan', 'Ringkasan'], ['skenario', 'Skenario'], ['cek', 'Cek pinjaman']];
 
-  function utangDiTab(tab, card) { return card.replace('<div class="chart-card', '<div data-tab="' + tab + '"' + (tab === utangTab ? '' : ' hidden') + ' class="chart-card'); }
+  function utangDiTab(tab, card, kol) { return card.replace('<div class="chart-card', '<div data-kol="' + (kol || 1) + '" data-tab="' + tab + '"' + (tab === utangTab ? '' : ' hidden') + ' class="chart-card'); }
+  // Bungkus kartu tiap tab jadi dua kolom (desktop). Di HP pembungkus kolom "hilang" (display:contents) dan urutan asli dijaga lewat order.
+  function utangSusunKolom(box) {
+    if (!box.querySelectorAll || typeof document.createElement !== 'function') return;
+    UTANG_TABS.forEach(([tab]) => {
+      const cards = Array.from(box.querySelectorAll(':scope > .chart-card[data-tab="' + tab + '"]'));
+      if (!cards.length) return;
+      const panel = document.createElement('div');
+      panel.className = 'utang-panel'; panel.dataset.tab = tab; panel.hidden = tab !== utangTab;
+      const kol = [1, 2].map(() => { const d = document.createElement('div'); d.className = 'utang-col'; panel.appendChild(d); return d; });
+      cards.forEach((c, i) => { c.style.order = i; c.hidden = false; delete c.dataset.tab; kol[c.dataset.kol === '2' ? 1 : 0].appendChild(c); });
+      box.appendChild(panel);
+    });
+  }
 
   function utangTabsHtml() {
     return '<div class="utang-chips utang-tabs">' + UTANG_TABS.map(([v, l]) => '<button type="button" class="utang-chip" data-act="setUtangTab" data-a0="' + v + '" aria-pressed="' + (utangTab === v) + '">' + l + '</button>').join('') + '</div>';
@@ -637,7 +650,7 @@
     const saran = utangSaran({ telat: late.length, telatJumlah: late.reduce((s, d) => s + d.amount, 0), due30: an.due30, liquid: an.liquid,
       wajib: wajib.total, income, target: utangTarget(semua, utangExtra || 500000),
       kartuPenuh: cards.filter(c => c.pct !== null && c.pct > 50).map(c => ({ name: c.acc.name, pct: c.pct })) });
-    if (saran.length) html += utangDiTab('ringkasan', lapCard('Yang perlu dilakukan', saran.map(x => lapItem({ title: x.title, hint: escapeHtml(x.hint), level: x.level })).join('')));
+    if (saran.length) html += utangDiTab('ringkasan', lapCard('Yang perlu dilakukan', saran.map(x => lapItem({ title: x.title, hint: escapeHtml(x.hint), level: x.level })).join('')), 2);
 
     const rows = cards.map(c => ({ id: c.acc.id, name: c.acc.name, amount: c.used, telat: lateIds.has(c.acc.id), hint: c.pct === null ? 'limit belum diisi' : c.pct + '% limit terpakai' }))
       .concat(loans.map(c => {
@@ -647,7 +660,7 @@
       })).sort((a, b) => b.amount - a.amount);
     const totalRows = rows.reduce((s, x) => s + x.amount, 0);
     if (jadwalHtml) html += utangDiTab('ringkasan', lapCard('Kapan cicilan berkurang', jadwalHtml));
-    html += utangDiTab('ringkasan', lapCard('Rincian utang', rows.map(x => utangAkunRow(x, totalRows)).join('') + lapNote('Ketuk untuk membuka akun. Nilai pinjaman mengikuti sisa yang masih harus dibayar.')));
+    html += utangDiTab('ringkasan', lapCard('Rincian utang', rows.map(x => utangAkunRow(x, totalRows)).join('') + lapNote('Ketuk untuk membuka akun. Nilai pinjaman mengikuti sisa yang masih harus dibayar.')), 2);
 
     const ringanHtml = utangRinganHtml(data, balances, an, wajib.total, income);
     if (ringanHtml) html += utangDiTab('skenario', lapCard('Bayar minimum / bunga saja', '<div id="utang-ringan" aria-live="polite">' + ringanHtml + '</div>'));
@@ -655,12 +668,13 @@
       '<label class="acc-sub" for="utang-extra">Tambahan bayar per bulan (Rp)</label>' +
       '<div class="utang-chips">' + [0, 100000, 250000, 500000, 1000000].map(n => '<button type="button" class="utang-chip" data-act="setUtangExtra" data-n0="' + n + '" aria-pressed="' + (utangExtra === n) + '">' + (n === 0 ? 'Tanpa' : (n >= 1000000 ? '+' + n / 1000000 + ' jt' : '+' + n / 1000 + ' rb')) + '</button>').join('') + '</div>' +
       '<input id="utang-extra" type="text" inputmode="numeric" placeholder="atau ketik nominal lain" value="' + (utangExtra ? utangExtra.toLocaleString('id-ID') : '') + '" data-input-act="onUtangExtra" data-input-with-event="1" style="width:100%;">' +
-      '<div id="utang-sim" aria-live="polite"></div>'));
+      '<div id="utang-sim" aria-live="polite"></div>'), 2);
     if (semua.length) html += utangDiTab('skenario', lapCard('Target bebas utang', utangTargetForm(semua, income)));
     if (debts.length) html += utangDiTab('cek', lapCard('Bandingkan take over', takeOverForm(debts) + '<div id="to-hasil" aria-live="polite">' + takeOverHtml(debts) + '</div>'));
-    html += utangDiTab('cek', lapCard('Cek sebelum berutang', utangBaruForm() + '<div id="utang-baru-hasil" aria-live="polite">' + utangBaruHtml(wajib.total, income) + '</div>'));
-    if (tunggakHtml) html = utangDiTab('ringkasan', lapCard('Tunggakan', tunggakHtml)) + html;
+    html += utangDiTab('cek', lapCard('Cek sebelum berutang', utangBaruForm() + '<div id="utang-baru-hasil" aria-live="polite">' + utangBaruHtml(wajib.total, income) + '</div>'), 2);
+    if (tunggakHtml) html = utangDiTab('ringkasan', lapCard('Tunggakan', tunggakHtml), 2) + html;
     box.innerHTML = utangTabsHtml() + html;
+    utangSusunKolom(box);
     updateUtangSim(semua);
   }
 

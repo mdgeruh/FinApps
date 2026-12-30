@@ -6,6 +6,16 @@ Riwayat perubahan **Keuangan Pribadi**, yang terbaru di atas. Nomor versi mengik
 - **v1.1.058 ke bawah:** ringkasan satu baris per perubahan di bagian "Ringkasan versi lama". Teks lengkapnya (plus riwayat sebelum penomoran, v1.0–v1.2) ada di [CHANGELOG-ARSIP.md](CHANGELOG-ARSIP.md).
 - Ringkasan bahasa awam untuk pengguna ada di tombol `?` (tab Profil), bersumber dari `10d-changelog.js`.
 
+## v1.1.228 — 30 Des 2026
+
+### Diubah
+- Halaman Akun berpenampilan baru: kartu ringkasan berikon dengan tanda naik/turun, dan tiap akun punya ikon sesuai jenisnya.
+
+## v1.1.227 — 30 Des 2026
+
+### Diperbaiki
+- Tampilan desktop Analisa utang dirapikan: kartu muncul lagi saat efek kaca aktif, dan disusun dua kolom tanpa celah kosong. Urutan kartu di HP tidak berubah.
+
 ## v1.1.226 — 30 Des 2026
 
 ### Ditambah

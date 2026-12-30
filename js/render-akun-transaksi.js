@@ -105,11 +105,13 @@
     utangEl.textContent = R(totalUtang);
     // Grafik kecil 30 hari di kartu ringkasan (aset, utang, kekayaan bersih, limit); disembunyikan bersama saldo
     const sp = hid ? null : computeSummarySparklines(data, todayStr(), sparkDays(), sparkPoints(sparkDays()));
-    const setSpark = (id, series, o, color) => { const el = $(id); if (!el) return; el.style.setProperty('--accent-color', color); el.innerHTML = sp && series ? sparkHtml(series, false, o) : ''; };
+    const setSpark = (id, series, o, color) => { const el = $(id); if (!el) return; el.style.setProperty('--accent-color', color); el.innerHTML = sp && series ? sparkHtml(series, false, o) : '';
+      const d = sp && series && series.length > 1 ? series[series.length - 1] - series[0] : 0;
+      if (el.parentElement && el.parentElement.setAttribute) el.parentElement.setAttribute('data-trend', d > 0 ? 'naik' : (d < 0 ? 'turun' : '')); };
     setSpark('akun-total-aset-spark', sp && sp.aset, { name: 'Total aset' }, 'var(--green)');
     setSpark('akun-total-utang-spark', sp && sp.utang, { name: 'Total utang' }, 'var(--red)');
     setSpark('akun-net-worth-spark', sp && sp.net, { name: 'Kekayaan bersih' }, 'var(--teal)');
-    setSpark('akun-limit-spark', sp && sp.limit, { name: 'Pemakaian limit', pct: true }, 'var(--amber)');
+    
     // A5: kekayaan bersih (aset − utang, definisi utang sama dengan A1) dan pemakaian limit kartu
     const nwEl = $('akun-net-worth');
     if (nwEl) { nwEl.textContent = R(totalAset - totalUtang); nwEl.classList.toggle('neg', totalAset - totalUtang < 0); }
@@ -120,6 +122,8 @@
       const tone = lu.pct >= 90 ? 'var(--red-ink)' : (lu.pct >= 70 ? 'var(--amber-ink)' : '');
       luEl.textContent = (lu.pct >= 90 ? '▲ ' : '') + lu.pct + '%';
       luEl.style.color = tone;
+      const luBar = $('akun-limit-spark');   // batang pemakaian limit
+      if (luBar) luBar.innerHTML = hid ? '' : '<div class="acc-bar"><div class="acc-bar-fill" style="width:' + Math.min(100, lu.pct) + '%; background:var(--amber);"></div></div>';
       luSub.textContent = hid ? HIDDEN_RP : formatRp(lu.used) + ' dari ' + formatRp(lu.limit);
     }
   }
@@ -245,6 +249,7 @@
       const metaHtml = it.lines.map(l => `<div class="acc-tile-meta"${toneCss[l.tone] ? ' style="' + toneCss[l.tone] + '"' : ''}>${escapeHtml(l.text)}</div>`).join('');
       return `
         <div class="acc-card acc-tile" style="--accent-color: var(${colorVar});" role="button" tabindex="0" data-act="openAccountDetail" data-a0="${escapeHtml(it.acc.id)}" data-keydown-act="openAccountDetail" data-keydown-a0="${escapeHtml(it.acc.id)}" data-keydown-keys="Enter| " data-acc-id="${escapeHtml(it.acc.id)}">
+          <span class="acc-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${DESK_TYPE_ICONS[it.acc.type] || DESK_TYPE_ICONS.kas}</svg></span>
           <div class="acc-name">${escapeHtml(it.acc.name)}${it.pinned ? ' <span class="acc-pin-tag">Disematkan</span>' : ''}</div>
           <div class="acc-tile-value" style="color:${it.color}">${it.valueText}</div>
           ${metaHtml}
