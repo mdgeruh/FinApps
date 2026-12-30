@@ -5,7 +5,7 @@
   // menutup detail akun lalu pindah tab sebelumnya, tautan bisa dibagikan/di-bookmark.
   // ============================================================
   const ROUTE_BASE_TITLE = 'Keuangan Pribadi';
-  const PROFIL_SUB_TITLES = { kelola: 'Kelola kategori & label', pref: 'Preferensi', alat: 'Alat' };   // halaman di dalam tab Profil: #/profil/<nama>
+  const PROFIL_SUB_TITLES = { kelola: 'Kelola kategori & label', pref: 'Preferensi', alat: 'Alat', utang: 'Analisa utang' };   // halaman di dalam tab Profil: #/profil/<nama>
   let routeApplying = false;        // true saat alamat diterapkan ke layar: jangan tulis balik ke alamat
 
   // '#/akun/abc' -> { tab:'akun', accId:'abc' }; tidak dikenal -> null

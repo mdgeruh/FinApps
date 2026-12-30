@@ -18,6 +18,7 @@
   function openKelolaPage(tab) {
     const wasOpen = kelola.open;
     let tabChanged = false;
+    if (currentTabName() === 'ringkasan') ringkasanReturnY = window.scrollY || 0;
     if (currentTabName() !== 'profil') { setTab('profil', true); tabChanged = true; }
     if (!wasOpen) kelola.scrollY = tabChanged ? 0 : (window.scrollY || 0);
     kelola.open = true;

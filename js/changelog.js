@@ -7,6 +7,62 @@
   // Tulis dengan bahasa awam untuk pengguna akhir: apa yang berubah bagi mereka, tanpa nama file, fungsi, atau istilah teknis.
   // ============================================================
   const CHANGELOG_ENTRIES = [
+    { v: 'v1.1.221', d: '29 Des 2026', items: [
+      'Akun pinjaman bisa diisi denda pelunasan dipercepat (persen atau rupiah). Simulasi pelunasan memotongnya dari penghematan.',
+      'Target bebas utang menampilkan cicilan rata dan rincian bayar wajib.'] },
+    { v: 'v1.1.220', d: '29 Des 2026', items: [
+      'Target bebas utang: tampil perkiraan cicilan bila semua utang dicicil rata sesuai target, dan rincian bayar wajib bulan pertama.',
+      'Analisa utang dibagi tab Ringkasan, Skenario, dan Cek pinjaman.'] },
+    { v: 'v1.1.219', d: '29 Des 2026', items: [
+      'Target bebas utang kini menjelaskan kenapa nominal bayar tidak turun untuk target yang panjang, dan kapan utang sebenarnya lunas.',
+      'Analisa utang dibagi tab Ringkasan, Skenario, dan Cek pinjaman.'] },
+    { v: 'v1.1.218', d: '29 Des 2026', items: [
+      'Analisa utang lebih ringkas: dibagi tab Ringkasan, Skenario, dan Cek pinjaman.',
+      'Ada target bebas utang, pemasukan 3 atau 12 bulan, simulasi semua utang, serta skenario bayar minimum, nominal, dan bunga saja.'] },
+    { v: 'v1.1.217', d: '29 Des 2026', items: [
+      'Analisa utang: target bebas utang. Pilih ingin lunas berapa bulan, lalu lihat tambahan bayar yang diperlukan.',
+      'Pemasukan bisa dihitung dari 3 atau 12 bulan, cocok untuk pemasukan musiman.',
+      'Simulasi pelunasan menghitung semua utang, ada skenario bayar minimum atau nominal kartu dan bunga saja.'] },
+    { v: 'v1.1.216', d: '29 Des 2026', items: [
+      'Analisa utang: simulasi pelunasan kini menghitung semua utang, termasuk kartu kredit dan PayLater.',
+      'Akun dengan nama sama tidak lagi tertukar angkanya.',
+      'Ada skenario bayar minimum atau nominal untuk kartu kredit, dan bunga saja untuk pinjaman bank.'] },
+    { v: 'v1.1.215', d: '29 Des 2026', items: [
+      'Analisa utang: coba isi nominal bayar kartu kredit per bulan, lalu bandingkan dengan bayar minimum (kapan lunas, total bunga, penghematan).',
+      'Ada juga skenario bunga saja untuk pinjaman bank. Tagihan kartu dan PayLater tidak lagi hilang di akhir Desember.'] },
+    { v: 'v1.1.214', d: '29 Des 2026', items: [
+      'Baru di Analisa utang: lihat akibatnya bila kartu kredit hanya dibayar minimum, atau pinjaman bank hanya dibayar bunganya (1, 3, 6, atau 12 bulan): uang yang longgar, tambahan bunga, dan kapan lunas.',
+      'Diperbaiki: tagihan kartu kredit dan PayLater tidak lagi hilang di akhir Desember.',
+      'Halaman itu juga punya Bandingkan take over, dan mengikuti tombol sembunyikan saldo.'] },
+    { v: 'v1.1.213', d: '29 Des 2026', items: [
+      'Baru di Analisa utang: "Bandingkan take over". Isi tawaran pinjaman baru, lalu lihat angsuran baru dan hemat atau rugi setelah biaya admin dan denda.',
+      'Tombol mata kini juga berlaku di halaman itu.'] },
+    { v: 'v1.1.212', d: '29 Des 2026', items: [
+      'Tombol mata (sembunyikan saldo) kini juga berlaku di Analisa utang, dan tombolnya ada di halaman itu.',
+      'Analisa utang menampilkan kondisi utang, langkah yang perlu dilakukan, rincian tiap utang, dan simulasi pelunasan. Bisa dibuka dari Menu pintas di Ringkasan.'] },
+    { v: 'v1.1.211', d: '29 Des 2026', items: [
+      'Analisa utang lebih jelas: status kondisi utang, perkiraan bulan lunas, sisa bunga, dan daftar langkah yang perlu dilakukan.',
+      'Rincian tiap utang bisa diketuk untuk membuka akunnya. Simulasi pelunasan punya pilihan cepat dan menampilkan bulan lunas.',
+      'Ringkasan juga punya Menu pintas untuk membuka halaman ini.'] },
+    { v: 'v1.1.210', d: '29 Des 2026', items: [
+      'Ringkasan punya Menu pintas berbentuk grid: Analisa utang, Anggaran, Langganan, Dana darurat, Target, Kategori, Ekspor & impor, dan Preferensi.'] },
+    { v: 'v1.1.209', d: '29 Des 2026', items: [
+      'Analisa utang kini bisa dibuka langsung dari Ringkasan: ketuk angka Utang di kartu saldo, atau tombol di kartu Total utang dan Tren total utang. Tombol Kembali membawamu balik ke Ringkasan.',
+      'Di halaman itu ada rasio bayar utang, simulasi pelunasan, dan cek sebelum berutang.'] },
+    { v: 'v1.1.208', d: '29 Des 2026', items: [
+      'Halaman \"Analisa utang\" (tab Profil): rasio bayar utang, pinjaman dari bunga termahal, simulasi pelunasan, dan cek sebelum berutang.',
+      'Kartu di halaman itu kini terpisah rapi, dan nominal pinjaman diberi titik ribuan.'] },
+    { v: 'v1.1.207', d: '29 Des 2026', items: [
+      'Halaman \"Analisa utang\" di tab Profil: ringkasan, rasio bayar utang, daftar pinjaman dari bunga termahal, simulasi pelunasan.',
+      'Baru: \"Cek sebelum berutang\" untuk melihat angsuran, total bunga, dan rasio sebelum mengambil pinjaman.'] },
+    { v: 'v1.1.206', d: '29 Des 2026', items: [
+      'Halaman baru \"Analisa utang\" di tab Profil: ringkasan utang dan simulasi urutan pelunasan.',
+      'Rasio bayar utang di halaman itu kini ikut menghitung tagihan kartu kredit dan PayLater.'] },
+    { v: 'v1.1.205', d: '29 Des 2026', items: [
+      'Halaman baru \"Analisa utang\" di tab Profil: total utang, rasio cicilan terhadap pemasukan, dan simulasi urutan pelunasan bila kamu membayar lebih tiap bulan.',
+      'Detail akun pinjaman punya \"Simulasi bayar lebih\".'] },
+    { v: 'v1.1.204', d: '29 Des 2026', items: [
+      'Detail akun pinjaman kini punya "Simulasi bayar lebih": pilih atau ketik tambahan per bulan, lalu lihat kapan pinjaman lunas, berapa bulan lebih cepat dari jadwal, dan perkiraan bunga yang dihemat.'] },
     { v: 'v1.1.203', d: '26 Nov 2026', items: [
       'Kotak cari di bagian atas (tampilan komputer) kini lebih lebar dan lebih pintar. Bisa disaring langsung: ketik misalnya "keluar >50k akun:bca" untuk pengeluaran di atas Rp50.000 dari akun BCA (k = ribu, jt = juta). Ketik nama tab (mis. "laporan") atau "catat" untuk melompat atau membuka form transaksi. Pencarian terakhir tersimpan dan muncul saat kotak dibuka, bisa dihapus kapan saja.'] },
     { v: 'v1.1.202', d: '26 Nov 2026', items: [

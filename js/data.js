@@ -701,6 +701,67 @@
       (m.arah === 'lebih' ? 'lebih ' : 'kurang ') + formatRp(m.selisih) + '. Bisa karena bayar sebagian atau salah catat; cek riwayat transaksi atau pokok awal di Edit akun.';
   }
 
+  // Simulasi bayar lebih (v1.1.204): berapa bulan lebih cepat lunas dan berapa bunga yang hemat bila tiap bulan membayar
+  // `extra` rupiah di atas angsuran, dan/atau sekali membayar `lump` rupiah sekarang. Dibandingkan dengan melanjutkan jadwal
+  // biasa dari sisa pokok yang SAMA (jadi selisih murni karena tambahan itu). Bulan terakhir jadwal biasa melunasi sisa
+  // (sama seperti computeLoanSchedule).
+  // - menurun: bunga tiap bulan = sisa pokok x suku bunga bulanan, jadi tambahan pokok langsung memangkas bunga bulan-bulan berikut.
+  // - flat: bunga tetap per bulan (computeLoanMonthlyInterest) selama masih ada sisa; hematnya hanya nyata bila pemberi
+  //   pinjaman memang menghitung bunga per bulan berjalan (banyak yang tidak mengembalikan bunga flat; cek kontrak).
+  // Null bila tidak ada tambahan, tidak ada jadwal, sudah lunas, atau datanya belum cukup.
+  function simulateLoanExtra(data, acc, bal, extra, lump) {
+    extra = Math.max(0, Math.round(Number(extra) || 0)); lump = Math.max(0, Math.round(Number(lump) || 0));
+    if (!(extra > 0) && !(lump > 0)) return null;
+    const sch = computeLoanSchedule(data, acc, bal);
+    if (!sch || sch.paid >= sch.tenor) return null;
+    const sisa0 = Math.max(0, -(bal === undefined ? accountBalance(data, acc.id) : bal));
+    if (!(sisa0 > 0)) return null;
+    const remaining = sch.tenor - sch.paid;
+    const pokokAwal = Math.abs(acc.originalPrincipal || acc.initialBalance || 0);
+    const menurun = acc.loanInterestType === 'menurun';
+    let installment = 0, rateM = 0, flatBunga = 0, pokokPer = 0;
+    if (menurun) {
+      rateM = acc.loanRateUnit === 'bulan' ? (acc.loanRatePercent || 0) : (acc.loanRatePercent || 0) / 12;
+      installment = acc.loanInstallment > 0 ? acc.loanInstallment : loanAnnuityPMT(pokokAwal, rateM, acc.loanTenorMonths || 0);
+      if (!(rateM > 0) || !(installment > 0)) return null;
+    } else {
+      pokokPer = Math.floor(pokokAwal / (acc.loanTenorMonths || 1));
+      flatBunga = computeLoanMonthlyInterest(data, acc, sisa0);
+      if (!(pokokPer > 0)) return null;
+    }
+    const run = (ex, lp) => {
+      let sisa = Math.max(0, sisa0 - lp), months = 0, bunga = 0;
+      while (sisa > 0 && months < 600) {
+        months++;
+        const b = menurun ? Math.round(sisa * rateM / 100) : flatBunga;
+        const sched = menurun ? Math.max(0, installment - b) : pokokPer;
+        const p = months >= remaining && ex <= 0 ? sisa : Math.min(sisa, sched + ex);
+        bunga += b;
+        sisa = Math.max(0, Math.round((sisa - p) * 100) / 100);
+      }
+      return sisa > 0 ? null : { months, bunga };
+    };
+    const base = run(0, 0), sim = run(extra, lump);
+    if (!base || !sim) return null;
+    const today = todayStr(), nowYm = today.slice(0, 7);
+    const firstYm = sch.next && sch.next.due.slice(0, 7) > nowYm ? sch.next.due.slice(0, 7) : nowYm;
+    const addYm = (ym, n) => { const t = Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1 + n; return Math.floor(t / 12) + '-' + padMonth(t % 12 + 1); };
+    return {
+      kind: menurun ? 'menurun' : 'flat', extra, lump, sisaPokok: sisa0, base, sim,
+      monthsSaved: Math.max(0, base.months - sim.months), bungaSaved: Math.max(0, base.bunga - sim.bunga),
+      ymBase: base.months > 0 ? addYm(firstYm, base.months - 1) : nowYm, ymSim: sim.months > 0 ? addYm(firstYm, sim.months - 1) : nowYm
+    };
+  }
+  function loanExtraText(r) {
+    if (!r) return '';
+    const what = (r.extra > 0 ? 'tambahan ' + formatRp(r.extra) + ' per bulan' : '') + (r.extra > 0 && r.lump > 0 ? ' + ' : '') + (r.lump > 0 ? 'bayar sekali ' + formatRp(r.lump) + ' sekarang' : '');
+    const when = r.sim.months <= 0 ? 'lunas sekarang' : 'lunas sekitar ' + fmtBulanTahun(r.ymSim + '-01') + ' (' + r.sim.months + ' bulan lagi)';
+    const faster = r.monthsSaved > 0 ? ', ' + r.monthsSaved + ' bulan lebih cepat dari jadwal (' + r.base.months + ' bulan lagi)' : '';
+    const save = r.bungaSaved > 0 ? ' dan menghemat bunga ± ' + formatRp(r.bungaSaved) : '';
+    return 'Dengan ' + what + ': ' + when + faster + save + '.' +
+      (r.kind === 'flat' && r.bungaSaved > 0 ? ' Catatan: bunga flat belum tentu dikembalikan saat dilunasi lebih awal; cek kontrak atau tanya pemberi pinjaman.' : '');
+  }
+
   // ---------- ARUS UTANG (dipisah dari pemasukan/pengeluaran di Ringkasan) ----------
   // Bayar tagihan/cicilan dan pencairan pinjaman bukan pendapatan/belanja sungguhan: pencairan hanya
   // menambah kas sekaligus utang, dan bayar utang hanya memindahkan kas ke pelunasan.
@@ -1092,13 +1153,13 @@
           return;
         }
         const now = new Date(t0);
-        const mk = (yy, mm) => { const dim = new Date(yy, mm + 1, 0).getDate(); return yy + '-' + padMonth(mm + 1) + '-' + padMonth(Math.min(acc.feeDay, dim)); };
+        const mk = (yy, mm) => { const d = new Date(yy, mm, 1), y = d.getFullYear(), m = d.getMonth(); return y + '-' + padMonth(m + 1) + '-' + padMonth(Math.min(acc.feeDay, new Date(y, m + 1, 0).getDate())); };
         let ds = mk(now.getFullYear(), now.getMonth());
         if (ds < today) ds = mk(now.getFullYear(), now.getMonth() + 1);
         out.push({ id: acc.id, name: acc.name, label: 'Tagihan kartu', amount: Math.abs(bal), due: ds, days: daysTo(ds), payKind: true });
       } else if (acc.type === 'paylater' && acc.feeDay && bal < 0) {
         const now = new Date(t0);
-        const mk = (yy, mm) => { const dim = new Date(yy, mm + 1, 0).getDate(); return yy + '-' + padMonth(mm + 1) + '-' + padMonth(Math.min(acc.feeDay, dim)); };
+        const mk = (yy, mm) => { const d = new Date(yy, mm, 1), y = d.getFullYear(), m = d.getMonth(); return y + '-' + padMonth(m + 1) + '-' + padMonth(Math.min(acc.feeDay, new Date(y, m + 1, 0).getDate())); };
         let ds = mk(now.getFullYear(), now.getMonth());
         if (ds < today) ds = mk(now.getFullYear(), now.getMonth() + 1);
         // Nominal due bukan seluruh sisa hutang (itu keliru untuk cicilan bertenor panjang):
@@ -1154,7 +1215,7 @@
         } else {
           // Tanpa tanggal cetak: tagihan = seluruh hutang saat ini (otomatis turun setelah dibayar), jatuh tempo berikutnya tgl feeDay.
           const now = new Date(today + 'T00:00:00');
-          const mk = (yy, mm) => { const dim = new Date(yy, mm + 1, 0).getDate(); return yy + '-' + padMonth(mm + 1) + '-' + padMonth(Math.min(acc.feeDay, dim)); };
+          const mk = (yy, mm) => { const d = new Date(yy, mm, 1), y = d.getFullYear(), m = d.getMonth(); return y + '-' + padMonth(m + 1) + '-' + padMonth(Math.min(acc.feeDay, new Date(y, m + 1, 0).getDate())); };
           let ds = mk(now.getFullYear(), now.getMonth());
           if (ds < today) ds = mk(now.getFullYear(), now.getMonth() + 1);
           addItem(monthKeyFromDate(ds), { accId: acc.id, accName: acc.name, label: 'Tagihan kartu', amount: Math.abs(b), due: ds });
@@ -1244,7 +1305,7 @@
     if (extra > 0.5 && acc.feeDay) {
       const today = todayStr();
       const now = new Date(today + 'T00:00:00');
-      const mk = (yy, mm) => { const dim = new Date(yy, mm + 1, 0).getDate(); return yy + '-' + padMonth(mm + 1) + '-' + padMonth(Math.min(acc.feeDay, dim)); };
+      const mk = (yy, mm) => { const d = new Date(yy, mm, 1), y = d.getFullYear(), m = d.getMonth(); return y + '-' + padMonth(m + 1) + '-' + padMonth(Math.min(acc.feeDay, new Date(y, m + 1, 0).getDate())); };
       let ds = mk(now.getFullYear(), now.getMonth());
       if (ds < today) ds = mk(now.getFullYear(), now.getMonth() + 1);
       const key = ds.slice(0, 7);

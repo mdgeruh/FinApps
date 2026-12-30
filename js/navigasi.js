@@ -202,6 +202,14 @@
     // pas dibuka (bukan tiap kali render() dipanggil dari tab lain).
     if (dirtyTabs.has(name)) renderTabContent(name);
     if (!silentRoute) routeOnTabChange(name);   // js/rute.js: alamat mengikuti tab (silentRoute: pemanggil menulis alamatnya sendiri)
+    // Kembali ke Ringkasan dari halaman yang dibuka lewat jalan pintas: pulihkan posisi gulir.
+    try {
+      if (name === 'ringkasan' && ringkasanReturnY !== null) {
+        const y = ringkasanReturnY; ringkasanReturnY = null;
+        const restore = () => { if (currentTabName() === 'ringkasan') window.scrollTo(0, y); };
+        requestAnimationFrame(restore); setTimeout(restore, 90);
+      } else if (name !== 'ringkasan' && name !== 'profil') ringkasanReturnY = null;
+    } catch (e) { /* belum dimuat / uji */ }
   }
 
   const THEME_KEY = 'kp_theme';
@@ -393,6 +401,7 @@
     state.balanceHidden = !state.balanceHidden;
     $('balance-eye-icon').innerHTML = state.balanceHidden ? EYE_CLOSED_SVG : EYE_OPEN_SVG;
     const deskEye = $('desk-eye-icon'); if (deskEye) deskEye.innerHTML = state.balanceHidden ? EYE_CLOSED_SVG : EYE_OPEN_SVG;
+    if (typeof profilPageName !== 'undefined' && profilPageName === 'utang') renderUtangPage();
     const data = loadData();
     renderBalanceHeader(data);
     const seg = activeChartSegmentId();   // kurva yang menyamarkan angka digambar ulang saat mata ditekan (v1.1.188)

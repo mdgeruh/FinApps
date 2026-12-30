@@ -4,9 +4,10 @@
   // alamat #/profil/pref dan #/profil/alat, posisi gulir Profil dikembalikan. Isi halaman memakai elemen (id) yang sama seperti
   // dulu, jadi semua fungsi pengaturan tidak berubah. Kelola kategori & label (kelola-kategori.js) memakai pola yang sama.
   // ============================================================
-  const PROFIL_PAGES = { pref: 'Preferensi', alat: 'Alat' };
+  const PROFIL_PAGES = { pref: 'Preferensi', alat: 'Alat', utang: 'Analisa utang' };
   let profilPageName = '';     // '' bila tidak ada halaman Preferensi/Alat yang terbuka
   let profilPageScrollY = 0;
+  let ringkasanReturnY = null;   // posisi gulir Ringkasan saat halaman dibuka dari sana (dipulihkan setTab)
 
   // Nama halaman bagian Profil yang sedang terbuka: 'kelola' | 'pref' | 'alat' | ''.
   function currentProfilSub() { return kelola.open ? 'kelola' : profilPageName; }
@@ -18,12 +19,14 @@
     if (!Object.prototype.hasOwnProperty.call(PROFIL_PAGES, name) || profilPageName === name) return;
     const wasOpen = !!profilPageName;
     let tabChanged = false;
+    if (currentTabName() === 'ringkasan') ringkasanReturnY = window.scrollY || 0;
     if (currentTabName() !== 'profil') { setTab('profil', true); tabChanged = true; }
     if (wasOpen) hideProfilPage();
     else profilPageScrollY = tabChanged ? 0 : (window.scrollY || 0);
     profilPageName = name;
     $('profil-page-' + name).classList.add('open');
     $('tab-profil').classList.add('sub-open');
+    if (name === 'utang') renderUtangPage();
     try { window.scrollTo(0, 0); const h = $('profil-title-' + name); if (h) h.focus({ preventScroll: true }); } catch (e) { /* abaikan */ }
     routeOnSubOpen(name, wasOpen);   // js/rute.js
   }

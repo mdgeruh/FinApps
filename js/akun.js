@@ -69,6 +69,8 @@
       loanOriginalEl.value = isLoan ? (acc.originalPrincipal || '') : '';
       $('acc-loan-start-input').value = isLoan ? (acc.loanStartDate || '') : '';
       $('acc-loan-dueday-input').value = isLoan ? (acc.loanDueDay || '') : '';
+      $('acc-loan-payoff-pct-input').value = isLoan ? (acc.loanPayoffFeePercent || '') : '';
+      $('acc-loan-payoff-rp-input').value = isLoan ? (acc.loanPayoffFeeNominal || '') : '';
       $('acc-loan-latefee-input').value = isLoan ? (acc.loanLateFeePercent || '') : '';
       $('acc-loan-latefee-cap-input').value = isLoan ? (acc.loanLateFeeCapPercent || '') : '';
       loanStageEl.value = 'baru';
@@ -90,7 +92,7 @@
       updateFeeAmountLabel();
       loanTypeEl.value = 'tetap'; loanRateEl.value = ''; loanRateUnitEl.value = 'tahun'; loanAdminEl.value = ''; loanStampEl.value = ''; loanSavingsEl.value = ''; loanInstallmentEl.value = ''; loanTenorEl.value = ''; loanOriginalEl.value = ''; loanStageEl.value = 'baru';
       $('acc-loan-start-input').value = ''; $('acc-loan-dueday-input').value = '';
-      $('acc-loan-latefee-input').value = ''; $('acc-loan-latefee-cap-input').value = '';
+      $('acc-loan-latefee-input').value = ''; $('acc-loan-payoff-pct-input').value = ''; $('acc-loan-payoff-rp-input').value = ''; $('acc-loan-latefee-cap-input').value = '';
       typeEl.value = 'kas';
       updateAccFormFields();
       $('acc-form-title').textContent = 'Tambah akun';
@@ -400,6 +402,8 @@
     const loanStartRaw = isLoan ? String($('acc-loan-start-input').value || '') : '';
     const loanStartVal = /^\d{4}-\d{2}-\d{2}$/.test(loanStartRaw) ? loanStartRaw : '';
     const loanDueDayVal = isLoan ? Math.min(31, Math.max(0, parseInt($('acc-loan-dueday-input').value, 10) || 0)) : 0;
+    const payoffPctVal = isLoan ? Math.min(100, Math.max(0, parseFloat($('acc-loan-payoff-pct-input').value) || 0)) : 0;
+    const payoffRpVal = isLoan ? Math.max(0, Math.round(parseFloat($('acc-loan-payoff-rp-input').value) || 0)) : 0;
     const loanLateVal = isLoan ? sanitizeLateFeePct($('acc-loan-latefee-input').value) : 0;
     const loanLateCapVal = isLoan ? sanitizeLateFeeCap($('acc-loan-latefee-cap-input').value) : 0;
     // Pokok awal cuma dibaca kalau barisnya tampil (kalau tersembunyi, nilai sisa di kolom itu sudah tidak berlaku).
@@ -464,7 +468,9 @@
           if (loanInstallmentVal > 0) acc.loanInstallment = loanInstallmentVal; else delete acc.loanInstallment;
           if (loanTenorVal > 0) acc.loanTenorMonths = loanTenorVal; else delete acc.loanTenorMonths;
           if (loanStartVal) acc.loanStartDate = loanStartVal; else delete acc.loanStartDate;
-          if (loanDueDayVal > 0) acc.loanDueDay = loanDueDayVal; else delete acc.loanDueDay;
+          if (loanDueDayVal > 0) acc.loanDueDay = loanDueDayVal; else delete acc.loanDueDay; delete acc.loanPayoffFeePercent; delete acc.loanPayoffFeeNominal;
+          if (payoffPctVal > 0) acc.loanPayoffFeePercent = payoffPctVal; else delete acc.loanPayoffFeePercent;
+          if (payoffRpVal > 0) acc.loanPayoffFeeNominal = payoffRpVal; else delete acc.loanPayoffFeeNominal;
           if (loanLateVal > 0) acc.loanLateFeePercent = loanLateVal; else delete acc.loanLateFeePercent;
           if (loanLateVal > 0 && loanLateCapVal > 0) acc.loanLateFeeCapPercent = loanLateCapVal; else delete acc.loanLateFeeCapPercent;
           if (loanOriginalVal > 0) acc.originalPrincipal = loanOriginalVal; else delete acc.originalPrincipal;
@@ -483,10 +489,10 @@
           } else { delete acc.feeAmount; delete acc.feeType; delete acc.feePeriod; delete acc.feeAnniversaryMonth; }
           if (interestVal > 0 && feeDayVal > 0) { acc.interestPercent = interestVal; }
           else { delete acc.interestPercent; }
-          delete acc.loanInterestType; delete acc.loanRatePercent; delete acc.loanRateUnit; delete acc.loanAdminFee; delete acc.loanAdminPercent; delete acc.loanAdminMode; delete acc.loanInsurancePercent; delete acc.loanStampFee; delete acc.loanMandatorySavings; delete acc.loanInstallment; delete acc.loanTenorMonths; delete acc.originalPrincipal; delete acc.loanStartDate; delete acc.loanDueDay;
+          delete acc.loanInterestType; delete acc.loanRatePercent; delete acc.loanRateUnit; delete acc.loanAdminFee; delete acc.loanAdminPercent; delete acc.loanAdminMode; delete acc.loanInsurancePercent; delete acc.loanStampFee; delete acc.loanMandatorySavings; delete acc.loanInstallment; delete acc.loanTenorMonths; delete acc.originalPrincipal; delete acc.loanStartDate; delete acc.loanDueDay; delete acc.loanPayoffFeePercent; delete acc.loanPayoffFeeNominal;
         } else {
           delete acc.limit; delete acc.feeAmount; delete acc.feeDay; delete acc.lastFeeAppliedMonth; delete acc.interestPercent; delete acc.feeType; delete acc.feePeriod; delete acc.feeAnniversaryMonth;
-          delete acc.loanInterestType; delete acc.loanRatePercent; delete acc.loanRateUnit; delete acc.loanAdminFee; delete acc.loanAdminPercent; delete acc.loanAdminMode; delete acc.loanInsurancePercent; delete acc.loanStampFee; delete acc.loanMandatorySavings; delete acc.loanInstallment; delete acc.loanTenorMonths; delete acc.originalPrincipal; delete acc.loanStartDate; delete acc.loanDueDay;
+          delete acc.loanInterestType; delete acc.loanRatePercent; delete acc.loanRateUnit; delete acc.loanAdminFee; delete acc.loanAdminPercent; delete acc.loanAdminMode; delete acc.loanInsurancePercent; delete acc.loanStampFee; delete acc.loanMandatorySavings; delete acc.loanInstallment; delete acc.loanTenorMonths; delete acc.originalPrincipal; delete acc.loanStartDate; delete acc.loanDueDay; delete acc.loanPayoffFeePercent; delete acc.loanPayoffFeeNominal;
         }
       }
     } else {
@@ -509,6 +515,8 @@
         if (loanTenorVal > 0) acc.loanTenorMonths = loanTenorVal;
         if (loanStartVal) acc.loanStartDate = loanStartVal;
         if (loanDueDayVal > 0) acc.loanDueDay = loanDueDayVal;
+        if (payoffPctVal > 0) acc.loanPayoffFeePercent = payoffPctVal;
+        if (payoffRpVal > 0) acc.loanPayoffFeeNominal = payoffRpVal;
         if (loanLateVal > 0) acc.loanLateFeePercent = loanLateVal;
         if (loanLateVal > 0 && loanLateCapVal > 0) acc.loanLateFeeCapPercent = loanLateCapVal;
         if (loanOriginalVal > 0) acc.originalPrincipal = loanOriginalVal;

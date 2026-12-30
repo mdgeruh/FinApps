@@ -71,6 +71,19 @@
       <div class="da-group da-recent-head" id="desk-recent-head"><span>Aktivitas terbaru</span><button class="see-all-btn" data-act="setTab" data-a0="transaksi">Lihat semua ›</button></div>
       <div id="desk-recent-list"></div>
     </div>
+    <nav class="chart-card" id="menu-card" aria-label="Menu pintas">
+      <div class="menu-grid">
+        <button type="button" class="menu-item" data-act="openProfilPage" data-a0="utang"><span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span>Analisa utang</span></button>
+        <button type="button" class="menu-item" data-act="openBudgetForm"><span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9Z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15Z"/></svg></span><span>Anggaran</span></button>
+        <button type="button" class="menu-item" data-act="openSubForm"><span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-5l2 2"/><path d="M20 4v4h-4"/><path d="M20 13a8 8 0 0 1-14 5l-2-2"/><path d="M4 20v-4h4"/></svg></span><span>Langganan</span></button>
+        <button type="button" class="menu-item" data-act="openEmergencyForm"><span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.800-1.200-8-4.500-8-9V6Z"/><path d="M12 9v6M9 12h6"/></svg></span><span>Dana darurat</span></button>
+        <button type="button" class="menu-item" data-act="openGoalForm"><span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span>Target</span></button>
+        <button type="button" class="menu-item" data-act="openKelolaPage" data-a0="kategori"><span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg></span><span>Kategori</span></button>
+        <button type="button" class="menu-item" data-act="openProfilPage" data-a0="alat"><span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span><span>Ekspor &amp; impor</span></button>
+        <button type="button" class="menu-item" data-act="openProfilPage" data-a0="pref"><span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span>Preferensi</span></button>
+      </div>
+    </nav>
+
     <div class="chart-card" id="attention-card" style="display:none;" aria-live="polite"></div>
 
     <div class="chart-card" id="backup-reminder-card" style="display:none;"></div>
@@ -221,7 +234,7 @@
     </div>
 
     <div class="chart-card" id="debt-trend-card">
-      <div class="section-title u-mb6" id="debt-trend-title">Tren total utang</div>
+      <div class="section-title-row"><div class="section-title" id="debt-trend-title">Tren total utang</div><button type="button" class="see-all-btn" data-act="openProfilPage" data-a0="utang">Analisa utang ›</button></div>
       <div id="debt-trend-summary" style="font-size:13px; font-weight:600; margin:8px 0;"></div>
       <svg id="debt-trend-chart" viewBox="0 0 320 170" preserveAspectRatio="xMidYMid meet"></svg>
       <div class="acc-sub u-mt8" id="debt-trend-eta" style="display:none;" aria-live="polite"></div>
@@ -490,6 +503,13 @@
               <input class="u-w100" type="number" id="acc-loan-latefee-cap-input" placeholder="tanpa batas" inputmode="decimal" step="any" min="0" aria-label="Batas total denda per angsuran dalam persen, opsional"></div>
           </div>
           <div class="acc-sub" style="margin-top:-2px;">Perkiraan saja: angsuran telat × % × hari telat. Saldo tidak berubah.</div>
+          <div class="u-flex-gap8">
+            <div class="u-flex1-min0"><span class="field-label">Denda lunas cepat (%)</span>
+              <input class="u-w100" type="number" id="acc-loan-payoff-pct-input" placeholder="% pokok" inputmode="decimal" step="any" min="0" aria-label="Denda pelunasan dipercepat, persen dari pokok yang dilunasi lebih awal, opsional"></div>
+            <div class="u-flex1-min0"><span class="field-label">Denda lunas cepat (Rp)</span>
+              <input class="u-w100" type="number" data-money="int" id="acc-loan-payoff-rp-input" placeholder="Rp, opsional" inputmode="numeric" aria-label="Denda pelunasan dipercepat, nominal tetap sekali, Rupiah, opsional"></div>
+          </div>
+          <div class="acc-sub" style="margin-top:-2px;">Dipakai di simulasi Analisa utang. Lihat kontrakmu.</div>
             </div>
           </details>
           <div id="acc-loan-disburse-row" style="display:none;">
@@ -1000,7 +1020,7 @@
 
     <section class="profil-subpage" id="profil-page-pref" aria-labelledby="profil-title-pref">
       <div class="acc-page-head">
-        <button type="button" class="acc-back" data-act="closeProfilPage" aria-label="Kembali ke Profil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="acc-back" data-act="closeProfilPage" aria-label="Kembali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <h2 class="acc-page-title" id="profil-title-pref" tabindex="-1">Preferensi</h2>
       </div>
       <div class="acc-page-body profil-page-body">
@@ -1064,9 +1084,18 @@
       </div>
     </section>
 
+    <section class="profil-subpage" id="profil-page-utang" aria-labelledby="profil-title-utang">
+      <div class="acc-page-head">
+        <button type="button" class="acc-back" data-act="closeProfilPage" aria-label="Kembali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h2 class="acc-page-title" id="profil-title-utang" tabindex="-1">Analisa utang</h2>
+        <button type="button" class="balance-eye utang-eye" id="utang-eye" data-act="toggleBalanceVisibility" aria-label="Sembunyikan/tampilkan saldo" aria-pressed="false"></button>
+      </div>
+      <div class="acc-page-body profil-page-body" id="utang-body"></div>
+    </section>
+
     <section class="profil-subpage" id="profil-page-alat" aria-labelledby="profil-title-alat">
       <div class="acc-page-head">
-        <button type="button" class="acc-back" data-act="closeProfilPage" aria-label="Kembali ke Profil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="acc-back" data-act="closeProfilPage" aria-label="Kembali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <h2 class="acc-page-title" id="profil-title-alat" tabindex="-1">Alat</h2>
       </div>
       <div class="acc-page-body profil-page-body">
@@ -1105,6 +1134,10 @@
       <span class="profil-group-title">Preferensi<small>Tampilan, nama, saldo minus, kartu Ringkasan</small></span><span class="adv-chev" aria-hidden="true">›</span>
     </button>
 
+    <button type="button" class="profil-link" id="profil-utang-link" data-act="openProfilPage" data-a0="utang">
+      <span class="profil-group-title">Analisa utang<small>Rasio cicilan dan simulasi pelunasan</small></span><span class="adv-chev" aria-hidden="true">›</span>
+    </button>
+
     <button type="button" class="profil-link" id="profil-alat-link" data-act="openProfilPage" data-a0="alat">
       <span class="profil-group-title">Alat<small>Export, import, data contoh</small></span><span class="adv-chev" aria-hidden="true">›</span>
     </button>
@@ -1123,7 +1156,7 @@
     </details>
     <section class="kelola-page profil-subpage" id="kelola-page" aria-labelledby="kelola-title">
       <div class="acc-page-head">
-        <button type="button" class="acc-back" data-act="closeKelolaPage" aria-label="Kembali ke Profil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="acc-back" data-act="closeKelolaPage" aria-label="Kembali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <h2 class="acc-page-title" id="kelola-title" tabindex="-1">Kelola kategori &amp; label</h2>
       </div>
       <div class="acc-page-body">
@@ -1445,6 +1478,7 @@
 <script src="js/perhatian.js"></script>
 <script src="js/laporan.js"></script>
 <script src="js/laporan-utang.js"></script>
+<script src="js/analisa-utang.js"></script>
 <script src="js/laporan-proyeksi.js"></script>
 <script src="js/bandingkan.js"></script>
 <script src="js/pengingat-cadangan.js"></script>

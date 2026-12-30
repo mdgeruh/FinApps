@@ -6,6 +6,174 @@ Riwayat perubahan **Keuangan Pribadi**, yang terbaru di atas. Nomor versi mengik
 - **v1.1.058 ke bawah:** ringkasan satu baris per perubahan di bagian "Ringkasan versi lama". Teks lengkapnya (plus riwayat sebelum penomoran, v1.0–v1.2) ada di [CHANGELOG-ARSIP.md](CHANGELOG-ARSIP.md).
 - Ringkasan bahasa awam untuk pengguna ada di tombol `?` (tab Profil), bersumber dari `10d-changelog.js`.
 
+## v1.1.221 — 29 Des 2026
+
+### Ditambah
+- Akun pinjaman: isian **denda pelunasan dipercepat** (% pokok yang dilunasi lebih awal dan/atau nominal), ikut impor/ekspor (U4).
+- Simulasi pelunasan memotong denda dari penghematan dan memakainya saat menentukan urutan paling hemat.
+
+### Tes
+- Tes baru untuk denda di `simulatePayoff`.
+
+## v1.1.220 — 29 Des 2026
+
+### Ditambah
+- Target bebas utang: perkiraan **cicilan rata** sesuai target (anggapan take over/restrukturisasi) bila lebih ringan dari bayar wajib, dan **rincian bayar wajib** bulan pertama per utang.
+
+### Tes
+- Tes baru untuk `utangCicilanRata`.
+
+## v1.1.219 — 29 Des 2026
+
+### Diperbaiki
+- Target bebas utang: untuk target yang sudah tercapai dengan bayar wajib, tampil bulan lunas sebenarnya dan alasan nominalnya tidak turun. Sebelumnya hanya "Tidak perlu" dengan bulan target, sehingga terlihat tidak berubah.
+
+### Tes
+- Tes baru untuk `utangLunasWajib`.
+
+## v1.1.218 — 29 Des 2026
+
+### Diubah
+- Analisa utang dibagi tiga tab: Ringkasan, Skenario, Cek pinjaman (U14). Isian tidak hilang saat pindah tab.
+
+### Tes
+- Tes baru untuk penanda tab.
+
+## v1.1.217 — 29 Des 2026
+
+### Ditambah
+- Analisa utang: **Target bebas utang** (U5): pilih jumlah bulan, tampil tambahan dan total bayar per bulan.
+- Pilihan dasar pemasukan 3 bulan atau **12 bulan** untuk pemasukan musiman (U1), disimpan di perangkat.
+
+### Tes
+- Tes baru untuk `utangTambahanUntuk` dan `utangPemasukanTahunan`.
+
+## v1.1.216 — 29 Des 2026
+
+### Diubah
+- Analisa utang: **Simulasi pelunasan** dan saran "arahkan uang lebih" menghitung pinjaman, kartu kredit, dan PayLater (U12).
+
+### Diperbaiki
+- Akun dicocokkan lewat ID, bukan nama, sehingga dua akun bernama sama tidak tertukar (U13).
+
+### Tes
+- Tes baru untuk simulasi dengan kartu dan akun bernama sama.
+
+## v1.1.215 — 29 Des 2026
+
+### Ditambah
+- Analisa utang: isian **nominal bayar per bulan** pada tiap kartu kredit berbunga, dibandingkan dengan bayar minimum (bulan lunas, total bunga, total dibayar, penghematan). Tidak menyimpan apa pun.
+
+### Tes
+- Tes baru untuk `bandingNominalKartu`.
+
+## v1.1.214 — 29 Des 2026
+
+### Ditambah
+- Analisa utang: kartu **Bayar minimum / bunga saja**. Perbandingan kewajiban 30 hari (normal vs paling ringan), lama lunas dan total bunga bila kartu kredit dibayar minimum (atau tetap sebesar minimum pertama), serta bayar bunga saja 1/3/6/12 bulan untuk pinjaman bank: uang longgar, tambahan bunga, dan tanggal lunas baru. Tidak menyimpan apa pun.
+
+### Diperbaiki
+- Tagihan kartu kredit dan PayLater tidak lagi hilang di bulan Desember setelah tanggal jatuh tempo lewat (tanggal berikutnya sebelumnya menjadi "bulan 13").
+
+### Tes
+- Tes baru untuk tagihan lewat pergantian tahun, `simulateKartu`, `hitungBungaSaja`, dan `utangPalingRingan`.
+
+## v1.1.213 — 29 Des 2026
+
+### Ditambah
+- Analisa utang: **Bandingkan take over** (U10). Pilih pinjaman, isi bunga, tenor, jenis bunga, biaya baru, dan denda pelunasan; tampil angsuran baru dan hemat/rugi bersih. Tidak menyimpan apa pun dan mengikuti sembunyikan saldo.
+
+### Tes
+- Tes baru untuk `bandingTakeOver`.
+
+## v1.1.212 — 29 Des 2026
+
+### Diperbaiki
+- Analisa utang mengikuti **sembunyikan saldo**: angka dari data akun disamarkan (status, saran, rincian, simulasi). Hitungan "Cek sebelum berutang" dari isian sendiri tetap tampil.
+
+### Ditambah
+- Tombol mata di kepala halaman Analisa utang.
+
+### Tes
+- Tes baru: angka disamarkan saat saldo disembunyikan. Diuji di Chromium 390 px dan 1366 px.
+
+## v1.1.211 — 29 Des 2026
+
+### Ditambah
+- Analisa utang: kartu **Kondisi utangmu** (status, meter rasio dengan penanda 30%, perkiraan lunas, sisa bunga pinjaman).
+- Kartu **Yang perlu dilakukan**: tagihan lewat tempo, kekurangan uang 30 hari, rasio di atas 30%, pemakaian limit di atas 50%, pinjaman yang paling hemat bila didahulukan (dari simulasi); strategi paling hemat juga ditandai di simulasi.
+- Simulasi pelunasan: tombol cepat +100 rb sampai +1 jt; hasil menampilkan bulan lunas dan berapa bulan lebih cepat.
+
+### Diubah
+- Kartu "Kartu kredit dan PayLater" dan "Pinjaman, dari bunga termahal" digabung jadi **Rincian utang** (porsi tiap akun, bisa diketuk ke akunnya).
+
+### Tes
+- Tes baru untuk `utangStatus` dan `utangSaran`.
+
+## v1.1.210 — 29 Des 2026
+
+### Ditambah
+- **Menu pintas** di Ringkasan: grid 8 tombol (4 kolom di HP, 8 di layar ≥1280px). Posisinya tetap di paling atas, sebelum kartu peringatan.
+
+### Diubah
+- Tautan "Analisa" di kartu saldo dan kartu Total utang dihapus, digantikan menu pintas. Tombol di kartu Tren total utang tetap ada.
+- Kembali dari halaman Kategori yang dibuka dari Ringkasan memulihkan posisi gulir.
+
+### Tes
+- 421 tes lulus. Diuji di Chromium 390, 1100, dan 1366 px: ke-8 tombol dan Kembali, tanpa error JS.
+
+## v1.1.209 — 29 Des 2026
+
+### Ditambah
+- Jalan pintas ke **Analisa utang** dari Ringkasan: angka Utang di kartu saldo (HP), tombol di kartu Total utang (desktop), dan tombol di kartu Tren total utang. Kembali (tombol di halaman atau tombol perangkat) membawa balik ke Ringkasan, di posisi gulir semula.
+
+### Tes
+- Diuji di Chromium 390 px dan 1366 px: ketiga jalan pintas, tombol Kembali halaman dan Kembali browser, tanpa error JS. 421 tes lulus.
+
+## v1.1.208 — 29 Des 2026
+
+### Diperbaiki
+- Analisa utang: kartu tidak lagi menumpuk di dalam kotak pembungkus; jarak antar kartu diperlebar; dua kolom di layar 900px ke atas.
+- Isian jumlah pinjaman baru diberi pemisah ribuan.
+
+## v1.1.207 — 29 Des 2026
+
+### Ditambah
+- Analisa utang: batang indikator rasio, kartu "Pinjaman, dari bunga termahal", dan "Cek sebelum berutang" (`cekUtangBaru`, flat dan menurun; tidak menyimpan apa pun).
+
+### Tes
+- Tes baru untuk `cekUtangBaru`.
+
+## v1.1.206 — 29 Des 2026
+
+### Diubah
+- Analisa utang: rasio terhadap pemasukan kini menghitung angsuran pinjaman **ditambah** tagihan kartu kredit dan PayLater yang jatuh tempo dalam 30 hari atau sudah lewat (`utangKewajiban`). Tagihan itu tampil di baris tersendiri.
+
+### Tes
+- Tes baru untuk `utangKewajiban`.
+
+## v1.1.205 — 29 Des 2026
+
+### Ditambah
+- Halaman **Analisa utang** (`#/profil/utang`, `js/analisa-utang.js`): ringkasan utang, angsuran, jatuh tempo 30 hari, uang likuid, rasio angsuran/pemasukan; daftar kartu kredit dan PayLater; simulasi pelunasan semua pinjaman (bunga tertinggi dulu vs sisa terkecil dulu) dengan tambahan per bulan.
+
+### Tes
+- Tes baru untuk `simulatePayoff`.
+
+## v1.1.204 — 29 Des 2026
+
+### Ditambah
+- **Simulasi bayar lebih pada pinjaman bertenor** (bunga menurun dan flat). Fungsi murni `simulateLoanExtra(data, acc, bal, extra, lump)` di `js/data.js` membandingkan "lanjut sesuai jadwal" dengan "bayar `extra` lebih tiap bulan dan/atau `lump` sekali sekarang", keduanya dari sisa pokok yang sama: bulan tersisa, total bunga, bulan lunas, bulan lebih cepat, bunga hemat. Menurun: bunga = sisa pokok × suku bunga bulanan, jadi tambahan pokok memangkas bunga bulan berikutnya. Flat: bunga tetap per bulan selama masih ada sisa; teks hasil menambahkan catatan bahwa bunga flat belum tentu dikembalikan saat lunas lebih awal. Bulan terakhir jadwal biasa melunasi sisa (sama dengan `computeLoanSchedule`), sehingga baseline menurun persis sama dengan jumlah bunga jadwal. Null untuk tanpa tambahan, lunas, tanpa jadwal, bukan pinjaman, atau menurun tanpa suku bunga. `loanExtraText` menyusun kalimat hasil.
+- Di detail akun pinjaman (di bawah jadwal angsuran, selama belum lunas): blok "Simulasi bayar lebih" dengan empat chip (+Rp100.000, +Rp250.000, +Rp500.000, +Rp1.000.000) dan kolom nominal bebas berformat ribuan; hasil diperbarui tiap ketikan, tidak menyimpan apa pun.
+
+### Catatan teknis
+- `$()` di `js/data.js` menyimpan elemen di cache selamanya, sehingga elemen yang dibuat ulang lewat `innerHTML` (seperti blok simulasi ini) harus diambil dengan `document.getElementById`; ada tes yang menjaganya.
+
+### Tes
+- 8 tes baru (flat 12→6 bulan hemat Rp72.000, bayar sekali, menurun = jumlah bunga jadwal, monoton, setelah sebagian dibayar, kasus null, teks, markup/cache). Hasil: **418 lulus, 0 gagal**.
+- Diuji di Chromium 390 px (layar sentuh): chip dan ketikan menghasilkan kalimat benar untuk pinjaman menurun dan flat; tanpa error JS. Pembaca layar belum diuji.
+- Versi app dan `CACHE_VERSION` → v1.1.204; `js/changelog.js`, README, ROADMAP, SUMMARY, ARSIP-TODOLIST diperbarui.
+
 ## v1.1.203 — 26 Nov 2026
 
 ### Ditambah

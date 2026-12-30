@@ -158,6 +158,8 @@
     if (typeof a.loanTenorMonths === 'number') acc.loanTenorMonths = a.loanTenorMonths;
     if (typeof a.loanStartDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.loanStartDate)) acc.loanStartDate = a.loanStartDate;
     if (typeof a.loanDueDay === 'number' && a.loanDueDay >= 1 && a.loanDueDay <= 31) acc.loanDueDay = Math.round(a.loanDueDay);
+    if (a.loanPayoffFeePercent > 0 && a.loanPayoffFeePercent <= 100) acc.loanPayoffFeePercent = Number(a.loanPayoffFeePercent);
+    if (typeof a.loanPayoffFeeNominal === 'number' && a.loanPayoffFeeNominal > 0) acc.loanPayoffFeeNominal = Math.round(a.loanPayoffFeeNominal);
     if (sanitizeLateFeePct(a.loanLateFeePercent) > 0) {
       acc.loanLateFeePercent = sanitizeLateFeePct(a.loanLateFeePercent);
       if (sanitizeLateFeeCap(a.loanLateFeeCapPercent) > 0) acc.loanLateFeeCapPercent = sanitizeLateFeeCap(a.loanLateFeeCapPercent);
@@ -230,6 +232,8 @@
             if (TYPE_LOAN[exists.type]) {
               if (!exists.loanStartDate && typeof a.loanStartDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.loanStartDate)) exists.loanStartDate = a.loanStartDate;
               if (!exists.loanDueDay && typeof a.loanDueDay === 'number' && a.loanDueDay >= 1 && a.loanDueDay <= 31) exists.loanDueDay = Math.round(a.loanDueDay);
+              if (!exists.loanPayoffFeePercent && a.loanPayoffFeePercent > 0 && a.loanPayoffFeePercent <= 100) exists.loanPayoffFeePercent = Number(a.loanPayoffFeePercent);
+              if (!exists.loanPayoffFeeNominal && typeof a.loanPayoffFeeNominal === 'number' && a.loanPayoffFeeNominal > 0) exists.loanPayoffFeeNominal = Math.round(a.loanPayoffFeeNominal);
               if (!exists.loanLateFeePercent && sanitizeLateFeePct(a.loanLateFeePercent) > 0) {
                 exists.loanLateFeePercent = sanitizeLateFeePct(a.loanLateFeePercent);
                 if (sanitizeLateFeeCap(a.loanLateFeeCapPercent) > 0) exists.loanLateFeeCapPercent = sanitizeLateFeeCap(a.loanLateFeeCapPercent);

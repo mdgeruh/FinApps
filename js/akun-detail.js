@@ -90,7 +90,11 @@
                 </div>
               </div>
               <div class="txn-right"><span class="txn-amount" style="color:${colr[r.status]};">${formatRp(r.total)}</span></div>
-            </div>`).join('') + '</details>';
+            </div>`).join('') + '</details>' + (sch.paid < sch.tenor ? '<div class="loan-sim" style="margin-top:14px;"><div class="section-title" style="margin-bottom:6px;">Simulasi bayar lebih</div>' +
+          '<div class="acc-sub" style="margin-bottom:8px;">Kalau tiap bulan membayar lebih dari angsuran, kapan lunas dan berapa bunga yang hemat?</div>' +
+          '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">' + [100000, 250000, 500000, 1000000].map(v => '<button type="button" class="chip" data-act="setLoanSimExtra" data-a0="' + v + '">+' + formatRp(v) + '</button>').join('') + '</div>' +
+          '<input type="text" inputmode="numeric" id="loan-sim-extra" class="u-w100" placeholder="Tambahan per bulan (Rp)" aria-label="Tambahan bayar per bulan (Rp)" data-input-act="onLoanSimInput" autocomplete="off">' +
+          '<div class="acc-sub" id="loan-sim-result" role="status" aria-live="polite" style="margin-top:8px;"></div></div>' : '');
       } else if (TYPE_LOAN[acc.type] && (acc.loanTenorMonths || 0) > 0) {
         schedEl.style.display = 'block';
         schedEl.innerHTML = '<div class="acc-sub">Isi tanggal pencairan di Edit akun untuk melihat jadwal angsuran & pengingat jatuh tempo.</div>';
@@ -312,3 +316,18 @@
       routeOnDetailClose();   // js/rute.js
     }
   }
+
+  // Simulasi bayar lebih di detail akun pinjaman (v1.1.204): hasil dihitung ulang tiap ketikan, tanpa menyimpan apa pun.
+  function updateLoanSim() {
+    const inp = document.getElementById('loan-sim-extra'), out = document.getElementById('loan-sim-result');   // bukan $(): blok ini dibuat ulang lewat innerHTML, cache $ jadi usang
+    if (!inp || !out) return;
+    const digits = inp.value.replace(/\D/g, '');
+    const extra = Number(digits) || 0;
+    if (digits && inp.value !== extra.toLocaleString('id-ID')) inp.value = extra.toLocaleString('id-ID');
+    if (!(extra > 0) || detailAccountId === null) { out.textContent = ''; return; }
+    const data = loadData(), acc = data.accounts.find(a => a.id === detailAccountId);
+    const r = acc ? simulateLoanExtra(data, acc, accountBalance(data, acc.id), extra, 0) : null;
+    out.textContent = r ? loanExtraText(r) : 'Simulasi belum bisa dihitung untuk pinjaman ini (cek tenor, bunga, dan tanggal pencairan di Edit akun).';
+  }
+  function onLoanSimInput() { updateLoanSim(); }
+  function setLoanSimExtra(v) { const inp = document.getElementById('loan-sim-extra'); if (!inp) return; inp.value = String(v); updateLoanSim(); }
