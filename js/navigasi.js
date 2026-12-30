@@ -174,7 +174,7 @@
     const h = nowGmt8().getUTCHours();   // jam GMT+8, konsisten dengan semua tanggal lain di app
     const sapa = h >= 4 && h < 11 ? 'Selamat pagi' : (h >= 11 && h < 15 ? 'Selamat siang' : (h >= 15 && h < 18 ? 'Selamat sore' : 'Selamat malam'));
     const g = $('greeting');
-    if (g) g.textContent = sapa;
+    if (g) g.textContent = sapa + (h >= 4 && h < 18 ? ' ☀️' : ' 🌙');
   }
 
   // Nama pemilik cuma dipakai sebagai awalan nama file export/backup (lihat exportUserPrefix()).
@@ -711,6 +711,13 @@
     $('total-in').textContent = state.balanceHidden ? '•••••••' : formatRp(ad.aset);
     $('total-out').textContent = state.balanceHidden ? '•••••••' : formatRp(ad.utang);
     renderDeskDash(data, balances, totalBalance, ad);
+    // Perubahan kekayaan bersih sejak akhir bulan lalu.
+    const deltaEl = $('balance-delta');
+    if (deltaEl) {
+      const pts = netWorthSeries(data, now.getDate() + 1).points, delta = pts[pts.length - 1] - pts[0];
+      deltaEl.style.display = state.balanceHidden || !delta ? 'none' : '';
+      deltaEl.innerHTML = '<strong>' + (delta > 0 ? '▲ +' : '▼ −') + formatRp(Math.abs(delta)) + '</strong> dari bulan lalu';
+    }
     $('balance-scope').textContent = 'Saldo semua akun (aset − utang) saat ini';
     // Bunga kontrak pinjaman flat yang belum jatuh tempo tidak ada di saldo akun (saldo = sisa pokok);
     // ditampilkan sebagai catatan supaya kekayaan bersih tidak terkesan lebih tinggi dari kenyataan.

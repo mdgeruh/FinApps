@@ -81,22 +81,20 @@
     return out.slice(0, ATTENTION_MAX);
   }
 
+  const ATTENTION_PILL = { telat: 'Segera bayar', 'dana-darurat': 'Atur target', target: 'Lihat target', anggaran: 'Cek anggaran' };
+
   function renderAttentionStrip(data, balances) {
     const el = $('attention-card');
     if (!el) return;
     const items = computeAttentionItems(data, balances);
     if (!items.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
     el.style.display = 'block';
-    el.innerHTML = '<div class="section-title" style="margin-bottom:6px;">Perlu perhatian</div>' + items.map(it => {
-      const color = it.level === 'red' ? 'var(--red-ink)' : 'var(--amber-ink)';
-      return `<div class="txn-row clickable" role="button" tabindex="0" data-act="${it.act}" data-a0="${escapeHtml(it.arg)}" data-keydown-act="${it.act}" data-keydown-a0="${escapeHtml(it.arg)}" data-keydown-keys="Enter| ">
-        <div class="txn-left">
-          <span class="dot" style="background:${color};"></span>
-          <div class="txn-text">
-            <div class="txn-desc txn-desc-wrap">${it.level === 'red' ? '<span class="u-c-red" aria-hidden="true">▲</span> ' : ''}${escapeHtml(it.title)}</div>
-            <div class="txn-meta" style="color:${color}; font-weight:600;">${escapeHtml(it.sub)}</div>
-          </div>
-        </div>
+    el.innerHTML = '<div class="section-title-row"><div class="section-title">Perlu perhatian</div><button type="button" class="see-all-btn" data-act="setTab" data-a0="tagihan">Tagihan ›</button></div>' + items.map(it => {
+      const lv = it.level === 'red' ? 'red' : 'amber';
+      return `<div class="att-row att-${lv} clickable" role="button" tabindex="0" data-act="${it.act}" data-a0="${escapeHtml(it.arg)}" data-keydown-act="${it.act}" data-keydown-a0="${escapeHtml(it.arg)}" data-keydown-keys="Enter| ">
+        <span class="att-ico" aria-hidden="true">${it.kind === 'jatuh-tempo' ? '◷' : '!'}</span>
+        <span class="att-text"><span class="att-title">${escapeHtml(it.title)}</span><span class="att-sub">${escapeHtml(it.sub)}</span></span>
+        <span class="att-pill" aria-hidden="true">${ATTENTION_PILL[it.kind] || 'Cek detail'}</span><span aria-hidden="true">›</span>
       </div>`;
     }).join('');
   }

@@ -1,6 +1,6 @@
 # Roadmap: Keuangan Pribadi
 
-Rencana pekerjaan yang **belum selesai**, per **v1.1.221** (29 Des 2026). Yang sudah selesai ada di [ARSIP-TODOLIST.md](ARSIP-TODOLIST.md), ringkasan status di [SUMMARY.md](SUMMARY.md), riwayat per versi di [CHANGELOG.md](../CHANGELOG.md).
+Rencana pekerjaan yang **belum selesai**, per **v1.1.225** (29 Des 2026). Yang sudah selesai ada di [ARSIP-TODOLIST.md](ARSIP-TODOLIST.md), ringkasan status di [SUMMARY.md](SUMMARY.md), riwayat per versi di [CHANGELOG.md](../CHANGELOG.md).
 
 Tanda: `[ ]` belum, `[~]` sebagian, `[-]` sengaja ditunda/tidak dikerjakan. Kategori: **[K]** keamanan/kebenaran, **[E]** efisiensi, **[Q]** kualitas/dokumentasi, **[F]** fitur.
 
@@ -47,13 +47,15 @@ Saran tambahan (29 Des 2026), dikerjakan sesuai urutan ini:
 - [x] [F] U10 Bandingkan take over: selesai v1.1.213
 - [ ] [F] U11 Lunasi pakai uang panen: bayar sekaligus, sisakan uang untuk kebutuhan dan modal tanam
 
+Selesai v1.1.225: sisa bunga pinjaman flat yang sudah berjalan diperkirakan.
+
 Tambahan (29 Des 2026). Target bebas utang = U5, pemasukan musiman = U1, denda pelunasan = U4 (sudah ada di atas).
 - [x] [K] U13 Cocokkan akun lewat ID, bukan nama: selesai v1.1.216
 - [x] [F] U12 Kartu kredit dan PayLater ikut simulasi pelunasan: selesai v1.1.216
 - [x] [Q] U14 Rapikan halaman jadi tiga tab: Ringkasan, Skenario, Cek pinjaman
-- [ ] [E] U15 Hitung data utang sekali per tampilan (ukur dulu)
+- [x] [E] U15 Diukur 30 Des 2026: hitungan target dengan 14 utang sekitar 5 ms di komputer uji, belum perlu dioptimasi
 
-U1 dan U5 selesai v1.1.217. U14 selesai v1.1.218. U4 selesai v1.1.221. Berikutnya: U15.
+U1 dan U5 selesai v1.1.217. U14 selesai v1.1.218. U4 selesai v1.1.221. 
 
 ## 6. Ditunda (hasil ukur: belum perlu)
 - [~] [E] E2 cache hasil parse `loadData()`: `render()` sudah parse 1x (bukan 4x, v1.1.055). Cache global ditunda: ±65 pemanggil, banyak yang memodifikasi hasilnya, butuh refactor dan test lebih lengkap. Manfaat terukur ±2x di 5.000 transaksi, tidak terasa di 187

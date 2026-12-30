@@ -36,13 +36,14 @@
     <h1 id="page-title">Keuangan pribadi</h1>
 
     <div class="balance-block" id="balance-block">
-      <div class="label">Total kekayaan bersih</div>
+      <svg class="hero-art" viewBox="0 0 120 100" aria-hidden="true"><path d="M14 92V76M40 92V62M66 92V46M92 92V30" stroke-width="13" stroke-linecap="round"/><path d="M12 52C45 48 68 32 92 8M76 8h16v16" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="hero-head"><span class="hero-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7.500A2.500 2.500 0 0 1 6.500 5H18v3M4 7.500V17a2 2 0 0 0 2 2h14V8H6.500A2.500 2.500 0 0 1 4 7.500ZM16 13.500h1"/></svg></span><div class="label">Total kekayaan bersih</div><button class="balance-eye" data-act="toggleBalanceVisibility" aria-label="Sembunyikan/tampilkan saldo">
+          <svg id="balance-eye-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/></svg>
+        </button></div>
       <div class="balance-amount-row">
         <div class="amount" id="balance-amount">Rp0</div>
-        <button class="balance-eye" data-act="toggleBalanceVisibility" aria-label="Sembunyikan/tampilkan saldo">
-          <svg id="balance-eye-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/></svg>
-        </button>
       </div>
+      <div class="balance-delta" id="balance-delta" style="display:none;"></div>
       <div class="balance-scope" id="balance-scope">Saldo semua akun · —</div>
       <div class="balance-scope" id="balance-note" style="display:none; margin-top:3px;"></div>
       <div class="balance-divider"></div>
@@ -89,20 +90,20 @@
     <div class="chart-card" id="backup-reminder-card" style="display:none;"></div>
 
     <div class="chart-card" id="month-insight-card">
-      <div class="section-title u-mb12">Bulan ini</div>
+      <div class="section-title u-mb12">Arus kas bulan ini</div>
       <div style="display:flex; gap:10px;">
-        <div class="acc-card u-flex1-min0">
+        <div class="acc-card u-flex1-min0 flow-in">
           <div class="acc-type">Pemasukan</div>
           <div class="acc-balance" id="month-in" style="margin-top:6px; color:var(--green-ink);">Rp0</div>
           <div class="acc-sub" id="month-in-compare" style="margin-top:3px;"></div>
         </div>
-        <div class="acc-card u-flex1-min0">
+        <div class="acc-card u-flex1-min0 flow-out">
           <div class="acc-type">Pengeluaran</div>
           <div class="acc-balance" id="month-out" style="margin-top:6px; color:var(--red-ink);">Rp0</div>
           <div class="acc-sub" id="month-out-compare" style="margin-top:3px;"></div>
         </div>
       </div>
-      <div class="acc-sub u-mt10">Selisih bulan ini: <strong id="month-net">Rp0</strong></div>
+      <div class="acc-sub u-mt10 flow-net">Selisih bulan ini: <strong id="month-net">Rp0</strong></div>
       <div class="acc-sub" id="month-savings-row" style="display:none; margin-top:4px;">Rasio tabungan: <strong id="month-savings">0%</strong> <span id="month-savings-compare"></span></div>
       <div class="acc-sub" id="month-debt-line" style="display:none; margin-top:8px; white-space:pre-line;"></div>
       <div class="month-extra" id="more-insight-card">

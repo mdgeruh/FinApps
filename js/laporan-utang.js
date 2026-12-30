@@ -184,7 +184,7 @@
   }
   function loanBlock(c, dueLine, dueShort, hintOf, levelOf) {
     const a = c.acc;
-    const sisaBiaya = c.rem.flat ? c.rem.sisaBunga : 0;
+    const sisaBiaya = c.rem.flat || c.rem.perkiraan ? c.rem.sisaBunga : 0;
     const angs = c.sch ? 'Angsuran ' + c.sch.paid + '/' + c.sch.tenor : '';
     return lapItem(Object.assign({
       title: a.name, right: formatRp(c.total), rightColor: 'var(--red-ink)', level: levelOf(null, c.due),

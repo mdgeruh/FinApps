@@ -6,6 +6,35 @@ Riwayat perubahan **Keuangan Pribadi**, yang terbaru di atas. Nomor versi mengik
 - **v1.1.058 ke bawah:** ringkasan satu baris per perubahan di bagian "Ringkasan versi lama". Teks lengkapnya (plus riwayat sebelum penomoran, v1.0–v1.2) ada di [CHANGELOG-ARSIP.md](CHANGELOG-ARSIP.md).
 - Ringkasan bahasa awam untuk pengguna ada di tombol `?` (tab Profil), bersumber dari `10d-changelog.js`.
 
+## v1.1.225 — 30 Des 2026
+
+### Diperbaiki
+- Pinjaman flat yang dicatat saat sudah berjalan: sisa bunga diperkirakan (bunga per bulan × sisa angsuran), bukan Rp0. Pencatatan pembayaran dan kekayaan bersih tidak berubah.
+
+### Tes
+- Tes baru untuk perkiraan sisa bunga.
+
+## v1.1.224 — 30 Des 2026
+
+### Diperbaiki
+- Ringkasan: sapaan tidak terpotong di layar 360 px; titik Aset dan Utang terlihat di mode gelap.
+
+## v1.1.223 — 30 Des 2026
+
+### Ditambah
+- Analisa utang: kartu **Kapan cicilan berkurang** di tab Ringkasan.
+
+### Diubah
+- Simulasi pelunasan: urutan ditampilkan sebagai daftar bernomor sesuai bulan lunas (bisa dibuka tutup).
+
+### Tes
+- Tes baru untuk `utangJadwalTurun` dan urutan lunas.
+
+## v1.1.222 — 30 Des 2026
+
+### Diubah
+- Ringkasan mengikuti desain baru: hero kekayaan bersih (ikon, hiasan, perubahan dari akhir bulan lalu), daftar Perlu perhatian, kartu arus kas, dan penanda menu aktif.
+
 ## v1.1.221 — 29 Des 2026
 
 ### Ditambah

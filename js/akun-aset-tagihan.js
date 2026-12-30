@@ -427,7 +427,7 @@
     }
     const r = splitLoanPayment(data, acc, nominal, mode, refDate);
     el.textContent = (r.bunga > 0 ? 'Bunga ' + formatRp(r.bunga) + ' + ' : '') + 'Pokok ' + formatRp(r.pokok) +
-      ' → sisa hutang jadi ' + formatRp(Math.max(0, rem.total - r.pokok - (rem.flat ? r.bunga : 0))) +
+      ' → sisa hutang jadi ' + formatRp(Math.max(0, rem.total - r.pokok - (rem.flat ? r.bunga : (rem.perkiraan ? rem.sisaBunga * r.pokok / (rem.sisaPokok || 1) : 0)))) +
       (r.kelebihan > 0 ? ' · Kelebihan ' + formatRp(r.kelebihan) + ' tidak dicatat' : '');
   }
 

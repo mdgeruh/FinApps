@@ -123,7 +123,7 @@
           const paid = (feeByLoan[acc.id] || 0) + awal;
           const remaining = rem.sisaBunga;
           const total = paid + remaining;
-          items.push({ name: acc.name, kind: kindBase, paid, remaining, total, pct: pokokAwal > 0 ? total / pokokAwal * 100 : null, pokokAwal });
+          items.push({ name: acc.name, kind: kindBase, paid, remaining, total, pct: pokokAwal > 0 ? total / pokokAwal * 100 : null, pokokAwal, estimated: !!rem.perkiraan });
         } else {
           // Menurun tanpa jadwal (tenor/tanggal pencairan/suku bunga belum lengkap): sisa bunga tidak diketahui.
           const paid = (feeByLoan[acc.id] || 0) + awal;

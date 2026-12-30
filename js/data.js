@@ -555,7 +555,16 @@
     if (tenor <= 0 || monthly <= 0) return res;
     const init = Math.abs(acc.initialBalance || 0);
     const orig = Math.abs(acc.originalPrincipal || 0);
-    if (orig && init && orig !== init) return res;
+    if (orig && init && orig !== init) {
+      // Dicatat saat sudah berjalan: bunga yang sudah dibayar tidak diketahui, jadi sisa bunga diperkirakan dari
+      // sisa angsuran (pokok per angsuran = pokok awal / tenor). res.flat tetap false: pencatatan bayar tidak berubah.
+      if (orig > init && sisaPokok > 0) {
+        res.sisaBunga = monthly * Math.min(tenor, Math.ceil(sisaPokok * tenor / orig - 0.01));
+        res.total = sisaPokok + res.sisaBunga;
+        res.perkiraan = true;
+      }
+      return res;
+    }
     const paid = data.txns
       .filter(t => t.loanId === acc.id && t.type === 'keluar' && t.category === 'Bunga & biaya bank')
       .reduce((sum, t) => sum + t.amount, 0);
@@ -816,10 +825,10 @@
   function loanDebtParts(data, acc, bal) {
     if (!TYPE_LOAN[acc.type]) return null;
     const r = computeLoanRemaining(data, acc, bal);
-    return { pokok: r.sisaPokok, bunga: r.sisaBunga };
+    return { pokok: r.sisaPokok, bunga: r.sisaBunga, perkiraan: !!r.perkiraan };
   }
   function loanBungaNote(parts) {
-    return parts && parts.pokok > 0 && parts.bunga > 0 ? ' · + bunga terjadwal ' + formatRp(parts.bunga) : '';
+    return parts && parts.pokok > 0 && parts.bunga > 0 ? ' · + bunga terjadwal ' + (parts.perkiraan ? '≈ ' : '') + formatRp(parts.bunga) : '';
   }
   // A5: pemakaian limit gabungan semua kartu kredit + PayLater yang punya limit (terpakai ÷ limit).
   // Kartu kredit memakai saldo buku; PayLater memakai pokok kredit terpakai (paylaterCreditUsed). null bila tidak ada limit.

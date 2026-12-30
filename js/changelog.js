@@ -7,6 +7,15 @@
   // Tulis dengan bahasa awam untuk pengguna akhir: apa yang berubah bagi mereka, tanpa nama file, fungsi, atau istilah teknis.
   // ============================================================
   const CHANGELOG_ENTRIES = [
+    { v: 'v1.1.225', d: '30 Des 2026', items: [
+      'Pinjaman bunga flat yang dicatat saat sudah berjalan kini menampilkan perkiraan sisa bunga, tidak lagi Rp0. Kekayaan bersih tidak berubah.'] },
+    { v: 'v1.1.224', d: '30 Des 2026', items: [
+      'Diperbaiki: di HP berlayar sempit sapaan tidak lagi terpotong, dan titik Aset/Utang di kartu kekayaan bersih terlihat jelas.'] },
+    { v: 'v1.1.223', d: '30 Des 2026', items: [
+      'Analisa utang: kartu baru Kapan cicilan berkurang, dan urutan lunas di simulasi kini daftar bernomor dengan bulannya.',
+      'Tampilan Ringkasan baru.'] },
+    { v: 'v1.1.222', d: '30 Des 2026', items: [
+      'Tampilan Ringkasan baru: kartu kekayaan bersih dengan perubahan dari bulan lalu, Perlu perhatian dengan tombol status, dan kartu arus kas berwarna.'] },
     { v: 'v1.1.221', d: '29 Des 2026', items: [
       'Akun pinjaman bisa diisi denda pelunasan dipercepat (persen atau rupiah). Simulasi pelunasan memotongnya dari penghematan.',
       'Target bebas utang menampilkan cicilan rata dan rincian bayar wajib.'] },
