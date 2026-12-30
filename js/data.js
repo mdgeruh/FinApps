@@ -784,6 +784,19 @@
   // jadi ikut dikecualikan dari ringkasan, grafik, anggaran, dan Laporan — tapi BUKAN arus utang (tidak masuk debtFlowsOf).
   const RECONCILE_CATEGORY = 'Penyesuaian saldo';
   function isNonOperatingTxn(t) { return isDebtFlowTxn(t) || t.category === RECONCILE_CATEGORY; }
+  // Ringkasan di atas daftar Transaksi. Aturan sama dengan tab Ringkasan: bayar utang, pencairan, dan
+  // penyesuaian saldo tidak dihitung sebagai pemasukan/pengeluaran (dilaporkan terpisah di lainIn/lainOut).
+  function txnSummaryTotals(list) {
+    const r = { masuk: 0, keluar: 0, transfer: 0, lainIn: 0, lainOut: 0 };
+    list.forEach(t => {
+      if (t.type === 'transfer') r.transfer += t.amount;
+      else if (t.type === 'masuk') r[isNonOperatingTxn(t) ? 'lainIn' : 'masuk'] += t.amount;
+      else if (t.type === 'keluar') r[isNonOperatingTxn(t) ? 'lainOut' : 'keluar'] += t.amount;
+    });
+    Object.keys(r).forEach(k => r[k] = Math.round(r[k] * 100) / 100);
+    r.selisih = Math.round((r.masuk - r.keluar) * 100) / 100;
+    return r;
+  }
   // Selisih = saldo asli - saldo di app (dibulatkan 2 desimal). Positif = app kurang catat pemasukan.
   function computeReconcileDiff(appBalance, actualBalance) {
     return Math.round(((Number(actualBalance) || 0) - (Number(appBalance) || 0)) * 100) / 100;

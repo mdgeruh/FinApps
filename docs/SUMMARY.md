@@ -1,6 +1,6 @@
 # Ringkasan: Keuangan Pribadi
 
-Status per **v1.1.228** (30 Des 2026). Riwayat tiap versi ada di [CHANGELOG.md](../CHANGELOG.md); panduan pemakaian dan struktur kode di [README.md](../README.md).
+Status per **v1.1.231** (30 Des 2026). Riwayat tiap versi ada di [CHANGELOG.md](../CHANGELOG.md); panduan pemakaian dan struktur kode di [README.md](../README.md).
 
 ## Peta dokumen
 
@@ -31,6 +31,10 @@ App web statis (HTML + CSS + JS biasa, tanpa build tool), ±800 KB JS tanpa mini
 | Optimalisasi | Ditunda | Hasil ukur: belum perlu (lihat bagian 4 dan ROADMAP) |
 
 Tidak ada item roadmap Ringkasan yang tersisa; daftar lengkap di [ROADMAP.md](ROADMAP.md).
+
+**v1.1.229:** tab Transaksi menampilkan kartu ringkasan (Pemasukan, Pengeluaran, Transfer, selisih) di atas daftar, dengan aturan hitung yang sama seperti tab Ringkasan.
+
+**v1.1.230:** tampilan tab Transaksi di HP mengikuti desain acuan (kartu per hari, ikon, bulan di header).
 
 ## 3. Koreksi terhadap analisis awal
 

@@ -6,6 +6,32 @@ Riwayat perubahan **Keuangan Pribadi**, yang terbaru di atas. Nomor versi mengik
 - **v1.1.058 ke bawah:** ringkasan satu baris per perubahan di bagian "Ringkasan versi lama". Teks lengkapnya (plus riwayat sebelum penomoran, v1.0–v1.2) ada di [CHANGELOG-ARSIP.md](CHANGELOG-ARSIP.md).
 - Ringkasan bahasa awam untuk pengguna ada di tombol `?` (tab Profil), bersumber dari `10d-changelog.js`.
 
+## v1.1.231 — 30 Des 2026
+
+### Diperbaiki
+- Desktop: tiap hari jadi kartu tersendiri dengan judul berlatar dan jarak antar hari.
+- Panah hari yang dilipat menghadap bawah, bukan ke samping.
+
+### Ditambah
+- Desktop: jumlah transaksi di judul tiap hari, termasuk hari yang hanya berisi transfer.
+
+## v1.1.230 — 30 Des 2026
+
+### Diubah
+- Tab Transaksi di HP mengikuti desain acuan: kartu per hari dengan ikon kalender, total bersih harian, dan panah lipat; baris dengan ikon bulat; pemilih bulan di header; pencarian berikon dengan tombol sembunyikan filter; chip berikon.
+- Tombol hapus × di daftar disembunyikan di HP (hapus lewat detail transaksi). Desktop tetap berbentuk tabel.
+
+## v1.1.229 — 30 Des 2026
+
+### Ditambah
+- Tab Transaksi: kartu ringkasan di atas daftar (Pemasukan, Pengeluaran, Transfer, selisih), menggantikan satu baris teks lama. Mengikuti bulan, akun, label, dan pencarian; saat filter jenis dipilih, kolomnya disorot dan angka lain tetap tampil.
+
+### Diubah
+- Total di tab Transaksi kini memakai aturan yang sama dengan tab Ringkasan: bayar utang, pencairan pinjaman, dan penyesuaian saldo tidak dihitung sebagai pemasukan/pengeluaran; nilainya ditulis di catatan bawah kartu.
+
+### Tes
+- Tes baru untuk total ringkasan transaksi.
+
 ## v1.1.228 — 30 Des 2026
 
 ### Diubah

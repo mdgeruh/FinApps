@@ -84,6 +84,7 @@
       chip.className = 'chip' + (state.activeTagFilter === e.key ? ' active' : '');
       chip.textContent = e.tag;
       chip.onclick = () => { state.activeTagFilter = state.activeTagFilter === e.key ? 'all' : e.key; refreshTxnList(); };
+      if (e.key === 'all') chipIcon(chip, 'tag');
       row.appendChild(chip);
     });
     const mg = document.createElement('button');

@@ -3,7 +3,7 @@
   // ============================================================
   // Versi app: samakan dengan nomor di nama file (keuangan_pribadi-v1_1_NNN.html) tiap ada revisi.
   const APP_NAME = 'Keuangan Pribadi';
-  const APP_VERSION = 'v1.1.228';
+  const APP_VERSION = 'v1.1.231';
   const APP_BUILD = '29 Des 2026';
   // Versi tampil di kartu paling atas tab Profil (renderProfilTab). #app-footer sengaja kosong: hanya jangkar untuk status sinkron.
 
@@ -45,9 +45,6 @@
     if (state.activeFilter !== 'all') {
       txns = txns.filter(t => t.accountId === state.activeFilter || t.toAccountId === state.activeFilter);
     }
-    if (state.activeTypeFilter !== 'all') {
-      txns = txns.filter(t => t.type === state.activeTypeFilter);
-    }
     if (state.activeTagFilter !== 'all') {
       txns = txns.filter(t => txnTags(t).some(x => tagKey(x) === state.activeTagFilter));
     }
@@ -68,17 +65,23 @@
     if (monthActive) txns = txns.filter(t => monthKeyFromDate(t.date || '') === monthSel);
     const periodLabel = state.txnSearchQuery ? 'Pencarian di semua bulan' : (monthSel === 'all' ? 'Semua waktu' : txnMonthLabel(monthSel));
 
+    // Ringkasan dihitung sebelum filter jenis, supaya ketiga angka tetap terisi saat salah satu jenis dipilih.
+    const summaryBase = txns;
+    if (state.activeTypeFilter !== 'all') txns = txns.filter(t => t.type === state.activeTypeFilter);
+
     const isFiltered = state.activeFilter !== 'all' || state.activeTypeFilter !== 'all' || state.activeTagFilter !== 'all' || !!state.txnSearchQuery;
 
     const summaryEl = $('txn-summary');
     if (summaryEl) {
-      if (txns.length === 0) {
-        summaryEl.textContent = '';
+      if (summaryBase.length === 0) {
+        summaryEl.innerHTML = '';
       } else {
-        const sumIn = txns.filter(t => t.type === 'masuk').reduce((s, t) => s + t.amount, 0);
-        const sumOut = txns.filter(t => t.type === 'keluar').reduce((s, t) => s + t.amount, 0);
-        const countLabel = periodLabel + ' · ' + txns.length + ' transaksi';
-        summaryEl.innerHTML = `${countLabel} · Masuk <strong style="color:var(--green-ink)">${formatRp(sumIn)}</strong> · Keluar <strong style="color:var(--red-ink)">${formatRp(sumOut)}</strong>`;
+        const r = txnSummaryTotals(summaryBase);
+        const col = (type, label, val) => `<div class="ts-col ${type}${state.activeTypeFilter === type ? ' active' : ''}"><span class="ts-label">${label}</span><strong class="ts-val">${formatRp(val)}</strong></div>`;
+        const lain = [r.lainOut ? 'keluar ' + formatRp(r.lainOut) : '', r.lainIn ? 'masuk ' + formatRp(r.lainIn) : ''].filter(Boolean).join(', ');
+        summaryEl.innerHTML = `<div class="ts-cols">${col('masuk', 'Pemasukan', r.masuk)}${col('keluar', 'Pengeluaran', r.keluar)}${col('transfer', 'Transfer', r.transfer)}</div>
+          <div class="ts-net"><span>Selisih masuk − keluar</span><strong class="${r.selisih < 0 ? 'neg' : 'pos'}">${r.selisih < 0 ? '−' : '+'}${formatRp(Math.abs(r.selisih))}</strong></div>
+          <div class="ts-note">${escapeHtml(periodLabel)} · ${txns.length} transaksi${lain ? '. Tidak dihitung (bayar utang, pencairan, penyesuaian saldo): ' + lain : ''}</div>`;
       }
     }
 
@@ -123,6 +126,7 @@
       const extra = [txnTags(t).length ? tagsText(txnTags(t)) : '', t.planId ? 'Cicilan' : (t.method === 'nanti' ? 'Bayar nanti' : '')].filter(Boolean).join(' · ');
       const dateCell = t.date ? new Date(t.date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
       row.innerHTML = `
+        <span class="txn-ico ${t.type}" aria-hidden="true">${txnIcon(txnIconKey(t))}</span>
         <span class="tc tc-date">${escapeHtml(dateCell)}</span>
         <div class="txn-left">
           <span class="dot ${t.type}"></span>
@@ -179,6 +183,8 @@
         const dayOut = dayTxnsAll.filter(t => t.type === 'keluar').reduce((s, t) => s + t.amount, 0);
         const isCollapsed = !!state.collapsedDays[date];
 
+        const card = document.createElement('section');
+        card.className = 'day-card';
         const heading = document.createElement('div');
         heading.className = 'day-heading clickable-heading';
         heading.onclick = () => {
@@ -188,30 +194,32 @@
 
         const leftWrap = document.createElement('span');
         leftWrap.className = 'day-heading-left';
-        const chevron = document.createElement('span');
-        chevron.className = 'day-chevron' + (isCollapsed ? ' collapsed' : '');
-        chevron.textContent = '⌄';
-        leftWrap.appendChild(chevron);
+        leftWrap.insertAdjacentHTML('beforeend', '<span class="day-ico" aria-hidden="true">' + txnIcon('cal') + '</span>');
         const labelSpan = document.createElement('span');
-        labelSpan.textContent = formatDayLabel(date);
+        labelSpan.textContent = new Date(date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
         leftWrap.appendChild(labelSpan);
+        leftWrap.insertAdjacentHTML('beforeend', `<span class="day-count">${dayTxnsAll.length} transaksi</span>`);
         heading.appendChild(leftWrap);
 
+        const rightWrap = document.createElement('span');
+        rightWrap.className = 'day-right';
         if (dayIn > 0 || dayOut > 0) {
-          const subSpan = document.createElement('span');
-          subSpan.className = 'day-sub';
-          const parts = [];
-          if (dayIn > 0) parts.push(`<span class="in">+${formatRp(dayIn)}</span>`);
-          if (dayOut > 0) parts.push(`<span class="out">−${formatRp(dayOut)}</span>`);
-          subSpan.innerHTML = parts.join('<span class="sep">·</span>');
-          heading.appendChild(subSpan);
+          const net = Math.round((dayIn - dayOut) * 100) / 100;
+          rightWrap.insertAdjacentHTML('beforeend', `<span class="day-sub"><span class="${net < 0 ? 'out' : 'in'}">${net < 0 ? '−' : '+'}${formatRp(Math.abs(net))}</span></span>`);
         }
-        listEl.appendChild(heading);
+        rightWrap.insertAdjacentHTML('beforeend', `<span class="day-chevron${isCollapsed ? ' collapsed' : ''}" aria-hidden="true">${txnIcon('up')}</span>`);
+        heading.appendChild(rightWrap);
+        heading.setAttribute('role', 'button');
+        heading.setAttribute('tabindex', '0');
+        heading.setAttribute('aria-expanded', String(!isCollapsed));
+        heading.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); heading.onclick(); } };
+        card.appendChild(heading);
+        listEl.appendChild(card);
 
         if (!isCollapsed) {
           let dayTxns = dayTxnsAll.slice();
           dayTxns = state.sortMode === 'date-asc' ? dayTxns : dayTxns.reverse();
-          dayTxns.forEach(t => listEl.appendChild(buildRow(t, false)));
+          dayTxns.forEach(t => card.appendChild(buildRow(t, false)));
         }
       });
 

@@ -7,6 +7,15 @@
   // Tulis dengan bahasa awam untuk pengguna akhir: apa yang berubah bagi mereka, tanpa nama file, fungsi, atau istilah teknis.
   // ============================================================
   const CHANGELOG_ENTRIES = [
+    { v: 'v1.1.231', d: '30 Des 2026', items: [
+      'Tab Transaksi berpenampilan baru di HP dan desktop: kartu per hari yang bisa dilipat, di desktop lengkap dengan jumlah transaksi.',
+      'Ringkasan Pemasukan, Pengeluaran, dan Transfer di atas daftar.'] },
+    { v: 'v1.1.230', d: '30 Des 2026', items: [
+      'Tab Transaksi berpenampilan baru: kartu per hari yang bisa dilipat, ikon tiap transaksi, pemilih bulan di atas, dan tombol untuk menyembunyikan filter.',
+      'Ringkasan Pemasukan, Pengeluaran, dan Transfer di atas daftar.'] },
+    { v: 'v1.1.229', d: '30 Des 2026', items: [
+      'Tab Transaksi: kartu ringkasan baru di atas daftar berisi total Pemasukan, Pengeluaran, Transfer, dan selisihnya.',
+      'Halaman Akun berpenampilan baru, dan tampilan desktop Analisa utang dirapikan.'] },
     { v: 'v1.1.228', d: '30 Des 2026', items: [
       'Halaman Akun berpenampilan baru: kartu ringkasan berikon dengan tanda naik/turun, dan tiap akun punya ikon sesuai jenisnya.',
       'Tampilan desktop Analisa utang dirapikan.'] },

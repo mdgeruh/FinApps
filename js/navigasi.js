@@ -197,6 +197,7 @@
     const titleEl = $('page-title');
     if (titleEl) titleEl.textContent = TAB_TITLES[name] || TAB_TITLES.ringkasan;
     updateNavFab(name);
+    placeTxnMonth();
 
     // Tab ini belum digambar ulang sejak data terakhir berubah -> gambar sekarang,
     // pas dibuka (bukan tiap kali render() dipanggil dari tab lain).

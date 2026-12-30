@@ -361,6 +361,45 @@
     refreshAccounts();
   }
 
+  // Ikon garis untuk tab Transaksi (kartu hari, baris, chip).
+  const TXN_ICONS = {
+    cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h.01M12 14h.01M16 14h.01"/>',
+    up: '<path d="M6 15l6-6 6 6"/>',
+    bank: '<path d="M4 10l8-6 8 6zM6 10v8M10 10v8M14 10v8M18 10v8M4 20h16"/>',
+    card: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/>',
+    masuk: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    keluar: '<path d="M12 16V5M7 10l5-5 5 5M5 20h14"/>',
+    transfer: '<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+    tag: '<path d="M4 4h7l9 9-7 7-9-9zM8 8h.01"/>',
+    wallet: '<path d="M4 7a2 2 0 012-2h12v4M4 7v10a2 2 0 002 2h14V9H6a2 2 0 01-2-2zM16 14h.01"/>'
+  };
+  function txnIcon(k) { return '<svg class="t-svg" viewBox="0 0 24 24">' + (TXN_ICONS[k] || TXN_ICONS.card) + '</svg>'; }
+  function txnIconKey(t) {
+    if (t.type === 'transfer') return 'transfer';
+    if (/bunga|bank/i.test(t.category || '')) return 'bank';
+    if (t.type === 'masuk') return 'masuk';
+    return /tagihan|cicilan|admin/i.test(t.category || '') ? 'card' : 'wallet';
+  }
+  function chipIcon(chip, key) { if (chip.insertAdjacentHTML) chip.insertAdjacentHTML('afterbegin', txnIcon(key)); }
+  function toggleTxnFilters() {
+    const box = document.querySelector('.txn-filters');
+    const hidden = box.classList.toggle('chips-hidden');
+    $('txn-filter-toggle').setAttribute('aria-expanded', String(!hidden));
+  }
+  // Di HP, pemilih bulan dipindah ke header selama tab Transaksi terbuka.
+  function placeTxnMonth() {
+    const row = document.querySelector('.month-row'), head = document.querySelector('.eyebrow-row'), box = document.querySelector('.txn-filters'), date = $('today-date');
+    if (!row || !head || !box || !date) return;
+    const inHead = $('tab-transaksi').classList.contains('active') && window.matchMedia('(max-width: 1179px)').matches;
+    if (inHead) head.insertBefore(row, date.parentNode); else box.insertBefore(row, box.firstChild);
+    head.classList.toggle('has-month', inHead);
+  }
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    const mq = window.matchMedia('(max-width: 1179px)');
+    if (mq.addEventListener) mq.addEventListener('change', placeTxnMonth);
+  }
+
   function renderFilters(data) {
     const row = $('filter-row');
     row.innerHTML = '';
@@ -368,6 +407,7 @@
     allChip.className = 'chip' + (state.activeFilter === 'all' ? ' active' : '');
     allChip.textContent = 'Semua akun';
     allChip.onclick = () => { state.activeFilter = 'all'; refreshTxnList(); };
+    chipIcon(allChip, 'wallet');
     row.appendChild(allChip);
     data.accounts.forEach(acc => {
       if (acc.archived && state.activeFilter !== acc.id) return;   // A4: chip akun arsip hanya muncul bila sedang dipilih
@@ -388,6 +428,8 @@
       chip.className = 'chip' + (state.activeTypeFilter === val ? ' active' : '');
       chip.textContent = label;
       chip.onclick = () => { state.activeTypeFilter = val; refreshTxnList(); };
+      chipIcon(chip, val === 'all' ? 'list' : val);
+      chip.classList.add('t-' + val);
       row.appendChild(chip);
     });
   }
@@ -491,7 +533,7 @@
     const cur = todayStr().slice(0, 7);
     const keys = txnMonthKeys(data);
     const val = resolveTxnMonth(keys);
-    sel.innerHTML = keys.map(k => `<option value="${k}">${txnMonthLabel(k)}${k === cur ? ' (bulan ini)' : ''}</option>`).join('') + '<option value="all">Semua waktu</option>';
+    sel.innerHTML = keys.map(k => `<option value="${k}">${txnMonthLabel(k)}</option>`).join('') + '<option value="all">Semua waktu</option>';
     sel.value = val;
     const idx = keys.indexOf(val);
     const prev = $('txn-month-prev'), next = $('txn-month-next');

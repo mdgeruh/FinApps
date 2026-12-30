@@ -724,6 +724,7 @@
     <div class="search-row">
       <input type="text" id="txn-search-input" placeholder="Cari transaksi (keterangan/kategori/label)..." data-input-act="onTxnSearchInput" aria-label="Cari transaksi">
       <button type="button" class="search-clear-btn" id="txn-search-clear" data-act="clearTxnSearch" aria-label="Hapus pencarian">×</button>
+      <button type="button" class="txn-filter-toggle" id="txn-filter-toggle" data-act="toggleTxnFilters" aria-expanded="true" aria-label="Tampilkan/sembunyikan chip filter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16M9 5v4M15 10v4M8 15v4"/></svg></button>
     </div>
     <div class="sort-row">
       <button class="chip reset-btn" data-act="resetFilters">Reset filter</button>
@@ -739,7 +740,7 @@
     <div class="filter-row" id="type-filter-row"></div>
     <div class="filter-row" id="tag-filter-row" role="group" aria-label="Filter label" style="display:none;"></div>
     <div class="filter-row" id="filter-row"></div>
-    <div class="acc-sub" id="txn-summary" style="margin:2px 2px 12px;"></div>
+    <div class="txn-summary" id="txn-summary" aria-live="polite"></div>
 </div>
     <div class="txn-table">
       <div class="txn-thead" id="txn-thead">
