@@ -363,6 +363,8 @@
 
   // Ikon garis untuk tab Transaksi (kartu hari, baris, chip).
   const TXN_ICONS = {
+    check: '<path d="M5 12l5 5 9-10"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-7 8-7s8 3 8 7"/>',
     cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h.01M12 14h.01M16 14h.01"/>',
     up: '<path d="M6 15l6-6 6 6"/>',
     bank: '<path d="M4 10l8-6 8 6zM6 10v8M10 10v8M14 10v8M18 10v8M4 20h16"/>',

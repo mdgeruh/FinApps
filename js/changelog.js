@@ -7,6 +7,9 @@
   // Tulis dengan bahasa awam untuk pengguna akhir: apa yang berubah bagi mereka, tanpa nama file, fungsi, atau istilah teknis.
   // ============================================================
   const CHANGELOG_ENTRIES = [
+    { v: 'v1.1.232', d: '30 Des 2026', items: [
+      'Tab Titipan kini bergaya sama dengan Transaksi: daftar orang dikelompokkan per status dalam kartu yang bisa dilipat.',
+      'Tab Transaksi berpenampilan baru, dengan ringkasan Pemasukan, Pengeluaran, dan Transfer.'] },
     { v: 'v1.1.231', d: '30 Des 2026', items: [
       'Tab Transaksi berpenampilan baru di HP dan desktop: kartu per hari yang bisa dilipat, di desktop lengkap dengan jumlah transaksi.',
       'Ringkasan Pemasukan, Pengeluaran, dan Transfer di atas daftar.'] },

@@ -11,6 +11,8 @@
       chip.className = 'chip' + (state.activeTitipanFilter === val ? ' active' : '');
       chip.textContent = label;
       chip.onclick = () => { state.activeTitipanFilter = val; refreshTitipanList(); };
+      chipIcon(chip, { all: 'list', berutang: 'keluar', lebih: 'masuk', lunas: 'check' }[val]);
+      chip.classList.add('t-' + ({ berutang: 'keluar', lebih: 'masuk' }[val] || val));
       row.appendChild(chip);
     });
     const toggleBtn = $('titipan-sort-toggle');
@@ -91,29 +93,44 @@
       }
       return;
     }
-    container.innerHTML = filtered.map(({ acc, bal, txnCount, lastDate }) => {
-      let statusText, color;
-      if (bal > 0) { statusText = 'Berutang ' + formatRp(bal); color = 'var(--red-ink)'; }
-      else if (bal < 0) { statusText = 'Saldo lebih ' + formatRp(Math.abs(bal)); color = 'var(--green-ink)'; }
-      else { statusText = 'Lunas'; color = 'var(--ink-soft)'; }
-      const metaText = txnCount > 0
-        ? txnCount + ' transaksi · terakhir ' + dayShortLabel(lastDate)
-        : 'Belum ada transaksi';
-      return `
+    // Dikelompokkan per status, gayanya sama dengan kartu per hari di tab Transaksi.
+    const groups = [
+      { key: 'berutang', title: 'Berutang ke saya', ico: 'keluar', cls: 'keluar', sign: '', items: filtered.filter(x => x.bal > 0) },
+      { key: 'lebih', title: 'Titipan lebih saya', ico: 'masuk', cls: 'masuk', sign: '', items: filtered.filter(x => x.bal < 0) },
+      { key: 'lunas', title: 'Lunas', ico: 'check', cls: 'lunas', sign: '', items: filtered.filter(x => x.bal === 0) }
+    ].filter(g => g.items.length);
+    container.innerHTML = groups.map(g => {
+      const closed = !!collapsedTitipan[g.key];
+      const total = g.items.reduce((s, x) => s + Math.abs(x.bal), 0);
+      const amtCls = g.cls === 'keluar' ? 'out' : 'in';
+      const rows = closed ? '' : g.items.map(({ acc, bal, txnCount, lastDate }) => `
         <div class="txn-row clickable" data-act="openTitipanDetail" data-a0="${escapeHtml(acc.id)}">
           <div class="txn-left">
-            <span class="dot u-bg-green"></span>
+            <span class="txn-ico ${g.cls}" aria-hidden="true">${txnIcon('user')}</span>
             <div class="txn-text">
               <div class="txn-desc">${escapeHtml(acc.name)}</div>
-              <div class="txn-meta">${metaText}</div>
+              <div class="txn-meta">${txnCount > 0 ? txnCount + ' transaksi · terakhir ' + dayShortLabel(lastDate) : 'Belum ada transaksi'}</div>
             </div>
           </div>
-          <div class="txn-right">
-            <span class="txn-amount" style="color:${color}">${statusText}</span>
-          </div>
-        </div>
-      `;
+          <div class="txn-right"><span class="txn-amount ${g.cls}">${formatRp(Math.abs(bal))}</span></div>
+        </div>`).join('');
+      return `<section class="day-card">
+        <button type="button" class="day-heading clickable-heading" data-act="toggleTitipanGroup" data-a0="${escapeHtml(g.key)}" aria-expanded="${!closed}">
+          <span class="day-heading-left"><span class="day-ico" aria-hidden="true">${txnIcon(g.ico)}</span><span>${g.title}</span><span class="day-count">${g.items.length} orang</span></span>
+          <span class="day-right">${total ? `<span class="day-sub"><span class="${amtCls}">${formatRp(total)}</span></span>` : ''}<span class="day-chevron${closed ? ' collapsed' : ''}" aria-hidden="true">${txnIcon('up')}</span></span>
+        </button>${rows}
+      </section>`;
     }).join('');
+  }
+
+  const collapsedTitipan = {};
+  function toggleTitipanGroup(key) {
+    collapsedTitipan[key] = !collapsedTitipan[key];
+    refreshTitipanList();
+  }
+  function toggleTitipanChips() {
+    const hidden = $('tab-titipan').classList.toggle('chips-hidden');
+    $('titipan-filter-toggle').setAttribute('aria-expanded', String(!hidden));
   }
 
   function openTitipanDetail(id) {

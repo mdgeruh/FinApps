@@ -6,6 +6,11 @@ Riwayat perubahan **Keuangan Pribadi**, yang terbaru di atas. Nomor versi mengik
 - **v1.1.058 ke bawah:** ringkasan satu baris per perubahan di bagian "Ringkasan versi lama". Teks lengkapnya (plus riwayat sebelum penomoran, v1.0–v1.2) ada di [CHANGELOG-ARSIP.md](CHANGELOG-ARSIP.md).
 - Ringkasan bahasa awam untuk pengguna ada di tombol `?` (tab Profil), bersumber dari `10d-changelog.js`.
 
+## v1.1.232 — 30 Des 2026
+
+### Diubah
+- Tab Titipan memakai gaya tab Transaksi: kartu per status (Berutang ke saya, Titipan lebih saya, Lunas) dengan total, jumlah orang (desktop), dan panah lipat; baris berikon orang; pencarian berikon dengan tombol sembunyikan filter; chip berikon.
+
 ## v1.1.231 — 30 Des 2026
 
 ### Diperbaiki
